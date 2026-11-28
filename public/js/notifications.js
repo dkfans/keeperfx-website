@@ -21,6 +21,13 @@ $(function(){
                 $('#notificationMarkAllReadDividerListItem, #notificationMarkAllReadListItem').hide();
                 $('#notificationBadge').text('');
                 toastr.success('All notifications have been marked as read.');
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                if(jqXHR.status == 403) {
+                    refreshCsrf(function(){
+                        $('#notificationMarkAllRead').click();
+                    });
+                }
             }
         });
     });
@@ -91,6 +98,13 @@ $(function(){
                         $('#notificationBadge').text(newNotificationCount);
                         $('#notificationBadge').show();
                     }
+                }
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                if(jqXHR.status == 403) {
+                    refreshCsrf(function(){
+                        notificationPoll();
+                    });
                 }
             }
         });
