@@ -112,6 +112,9 @@ $app->group('', static function (RouteCollectorProxy $group): void {
 
             // Mark all notifications as read
             $group->get('/notifications/mark-all-as-read/{token_name}/{token_value:.+}', [ControlPanel\NotificationController::class, 'markAllAsRead']);
+
+            // Refresh CSRF token
+            $group->get('/csrf', [ControlPanel\AccountController::class, 'refreshCsrfToken']);
         });
 
         // AUTH: ADMIN

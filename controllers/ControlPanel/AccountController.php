@@ -633,4 +633,29 @@ class AccountController
 
         return $response;
     }
+
+    public function refreshCsrfToken(
+        Request $request,
+        Response $response,
+        CsrfGuard $csrf_guard,
+    ) {
+        // Output JSON
+        $response = $response->withHeader('Content-Type', 'application/json');
+
+        $response->getBody()->write(
+            \json_encode([
+                'success' => true,
+                'csrf' => [
+                    'keys' => [
+                        'name'  => $csrf_guard->getTokenNameKey(),
+                        'value' => $csrf_guard->getTokenValueKey(),
+                    ],
+                    'name'  => $csrf_guard->getTokenName(),
+                    'value' => $csrf_guard->getTokenValue(),
+                ],
+            ])
+        );
+
+        return $response;
+    }
 }

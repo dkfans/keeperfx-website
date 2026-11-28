@@ -75,6 +75,44 @@ function setImageLoadingHandler(element, fallbackImage, showSpinner = true)
     }
 }
 
+function refreshCsrf(callback) {
+    $.ajax({
+        url: "/account/csrf",
+        method: 'GET',
+
+        dataType: 'json', // return type data,
+        success: function(data) {
+
+            if(typeof data.success === 'undefined'){
+                toastr.error('Something went wrong.');
+                return false;
+            }
+
+            if(!data.success){
+                toastr.error('Failed to refresh CSRF token.');
+                return false;
+            }
+
+            if(typeof data.csrf === 'undefined'){
+                toastr.error('Something went wrong.');
+                return false;
+            }
+
+            $('input[name="csrf_name"]').val(data.csrf.name);
+            $('input[name="csrf_value"]').val(data.csrf.value);
+
+            app_store.csrf = data.csrf;
+
+            if(typeof callback != 'undefined') {
+                callback();
+            }
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+            toastr.error('Failed to refresh CSRF token.');
+        }
+    });
+}
+
 function isValidIPv4(ip) {
     return /^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$/.test(ip);
 }
