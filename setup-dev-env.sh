@@ -21,13 +21,13 @@ sed -i 's/^APP_SMTP_TLS=.*/APP_SMTP_TLS=0/' .env
 sed -i 's/^APP_SMTP_VERIFY_CERT=.*/APP_SMTP_VERIFY_CERT=0/' .env
 
 # Create dirs
-mkdir -p ./logs ./cache ./.psysh
+mkdir -p ./logs ./cache ./.psysh ./var/storage ./var/database
 
 # Set correct permissions for created dirs
 if [ "$EUID" -eq 0 ]; then
     # We are already root, execute without sudo
-    chown 33:$(id -g) ./logs ./cache ./.psysh
-    chmod 777 ./logs ./cache ./.psysh
+    chown 33:$(id -g) ./logs ./cache ./.psysh ./var/storage ./var/database
+    chmod 777 ./logs ./cache ./.psysh ./var/storage ./var/database
 else
     # We are not root. Check if sudo will ask for a password.
     # 'sudo -n true' fails (returns non-zero) if a password is required.
@@ -36,26 +36,14 @@ else
     fi
 
     # Run the commands. If sudo -n true succeeded above, this won't prompt for a password.
-    sudo chown 33:$(id -g) ./logs ./cache ./.psysh
-    sudo chmod 777 ./logs ./cache ./.psysh
+    sudo chown 33:$(id -g) ./logs ./cache ./.psysh ./var/storage ./var/database
+    sudo chmod 777 ./logs ./cache ./.psysh ./var/storage ./var/database
 fi
 
 # Copy the compose override example configuration
 if [ ! -f "compose.override.yml" ]; then
     cp compose.override.yml.example compose.override.yml
 fi
-
-# Remove volumes if they exist
-if docker volume inspect kfx_storage >/dev/null 2>&1; then
-    docker volume rm kfx_storage
-fi
-if docker volume inspect kfx_database >/dev/null 2>&1; then
-    docker volume rm kfx_database
-fi
-
-# Create required docker volumes
-docker volume create kfx_storage
-docker volume create kfx_database
 
 # Start the docker containers and wait for the healthcheck to pass
 echo ""

@@ -60,3 +60,19 @@ services:
             MP_SMTP_AUTH_ALLOW_INSECURE: 1
         profiles:
             - donotstart
+
+volumes:
+    kfx_storage:
+        external: false
+        driver: local
+        driver_opts:
+            type: none
+            o: bind
+            device: ./var/storage
+    kfx_database:
+        external: false
+        driver: local
+        driver_opts:
+            type: none
+            o: bind
+            device: ./var/database
