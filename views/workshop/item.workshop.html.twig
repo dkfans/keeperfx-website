@@ -630,6 +630,6 @@
         submitter_id: {{ item.submitter.id ?? 'null' }}
     }
 </script>
-    <script src="{{ asset('lib/EmojiButtonList.js/src/emojibuttonlistjs.min.js') }}"></script>
+    <script type="module" src="{{ asset('/lib/emoji-picker-element/emoji-picker.min.js') }}"></script>
     <script src="{{ asset('js/workshop.item.js') }}"></script>
 {% endblock %}

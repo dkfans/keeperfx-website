@@ -648,7 +648,7 @@ $(function(e){
 
     // Create emoji picker element
     const $picker = $('<emoji-picker class="dark"></emoji-picker>')
-        .attr('data-source', '/public/lib/emoji-picker-element/emoji-data.json');
+        .attr('data-source', '/lib/emoji-picker-element/emoji-data.json');
     let $activeTextarea = null;
 
     // Insert emoji at cursor position on click
