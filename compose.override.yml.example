@@ -31,6 +31,11 @@ services:
         profiles:
             - donotstart
 
+    vsftpd:
+        restart: on-failure
+        profiles:
+            - donotstart
+
     mitmproxy:
         restart: on-failure
         image: mitmproxy/mitmproxy:latest

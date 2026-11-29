@@ -117,6 +117,33 @@ services:
             timeout: 5s
             retries: 5
 
+    vsftpd:
+        build:
+            context: ./docker/vsftpd
+            dockerfile: Dockerfile
+        container_name: kfx-vsftpd
+        restart: unless-stopped
+        ports:
+            - "10211:21"
+            - "21100-21110:21100-21110"
+        environment:
+            FTP_USER: ${VSFTPD_USER}
+            FTP_PASS: ${VSFTPD_PASS}
+        volumes:
+            -   type: volume
+                source: kfx_storage
+                target: /var/share
+                read_only: false
+                volume:
+                    subpath: file-bundle
+        networks:
+            - kfx_network
+        healthcheck:
+            test: ["CMD-SHELL", "nc -w 3 127.0.0.1 21 | grep -q \"^220\" || exit 1"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
 networks:
     kfx_network:
         name: kfx_network
