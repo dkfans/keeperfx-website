@@ -103,6 +103,6 @@ class WorkshopDownloadController
             ->withHeader('Pragma', 'no-cache')
             ->withHeader('Content-Type', 'application/octet-stream')
             ->withHeader('Content-Disposition', 'attachment; filename="' . $file->getFilename() . '"')
-            ->withHeader('X-Accel-Redirect', '/workshop/internal-download/' . $workshop_item->getId() . '/' . $file->getStorageFilename());
+            ->withHeader('X-Accel-Redirect', '/internal/workshop/download/' . $workshop_item->getId() . '/' . $file->getStorageFilename());
     }
 }
