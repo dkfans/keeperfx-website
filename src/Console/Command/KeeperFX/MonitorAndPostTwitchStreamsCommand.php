@@ -54,11 +54,14 @@ class MonitorAndPostTwitchStreamsCommand extends Command
         $output->writeln('[>] Starting Twitch stream monitor...');
         $all_streams = [];
 
+        // Create twitch client
+        $twitch_client = new TwitchClient();
+
         // Fetch streams for all configured games
         $output->writeln('[>] Fetching streams...');
         foreach (self::MONITORED_GAMES as $game) {
             try {
-                $streams      = TwitchClient::getStreams($game);
+                $streams      = $twitch_client->getStreams($game);
                 $stream_count = \count($streams);
 
                 $game_name = \ucwords(\strtolower(\str_replace('_', ' ', $game->name)));
@@ -150,11 +153,24 @@ class MonitorAndPostTwitchStreamsCommand extends Command
                 }
             }
 
-            // Notify Discord for new stream
+            // Tell user we found a stream
             $output->writeln(\sprintf('[+] New valid stream detected: %s streaming %s (%d viewers)', $user_name, $game_name, $viewer_count));
-            $output->writeln(\sprintf('[>] Sending Discord webhook for %s...', $user_name));
 
-            $sent = $this->discord_notifier->notifyTwitchStream($stream);
+            // Try to get the user
+            $user = null;
+            try {
+                $output->writeln("[>] Fetching user data for: {$user_name} ({$user_id})");
+                $user = $twitch_client->getUser($user_id);
+            } catch (\Throwable $ex) {
+                $output->writeln("[-] Something went wrong while fetching user: {$user_name} ({$user_id})");
+                $output->writeln("[-] API error: {$ex->getMessage()}");
+
+                return Command::FAILURE;
+            }
+
+            // Notify Discord for new stream
+            $output->writeln(\sprintf('[>] Sending Discord webhook for %s...', $user_name));
+            $sent = $this->discord_notifier->notifyTwitchStream($stream, $user);
 
             if ($sent) {
                 $this->markStreamAsNotified($stream);
@@ -171,6 +187,7 @@ class MonitorAndPostTwitchStreamsCommand extends Command
 
     /**
      * Cache both stream ID and user streaming state.
+     *
      * @param array<string, mixed> $stream
      */
     private function markStreamAsNotified(array $stream): void

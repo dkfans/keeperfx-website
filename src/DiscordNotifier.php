@@ -2,6 +2,8 @@
 
 namespace App;
 
+use App\Config\Config;
+use App\Config\ConfigException;
 use App\Entity\GithubAlphaBuild;
 use App\Entity\GithubRelease;
 use App\Entity\NewsArticle;
@@ -287,35 +289,55 @@ class DiscordNotifier
     /**
      * @param array<string, mixed> $stream
      */
-    public function notifyTwitchStream(array $stream): bool
+    public function notifyTwitchStream(array $stream, ?array $user = null): bool
     {
         if ($this->streams_webhook === null) {
             return false;
         }
 
-        $username   = $stream['user_name']  ?? 'Unknown Streamer';
-        $user_login = $stream['user_login'] ?? '';
+        // Get language
+        $language_code   = \strtolower($stream['language'] ?? 'xx');
+        $language_string = null;
+        if ($language_code !== '' && \strlen($language_code) < 10) {
+            try {
+                $language_flag   = Config::get('language_flag.' . $language_code);
+                $language_name   = Config::get('language_name.' . $language_code);
+                $language_string = $language_flag . ' ' . $language_name;
+            } catch (ConfigException $ex) {
+                $language_string = \strtoupper($language_code);
+            }
+        }
+
+        $username   = $stream['user_name']  ?? $user['display_name'] ?? 'Unknown Streamer';
+        $user_login = $stream['user_login'] ?? $user['login'] ?? '';
         $title      = $stream['title']      ?? 'Live Stream';
-        $game_name  = $stream['game_name']  ?? 'Dungeon Keeper';
-        $language   = \strtoupper($stream['language'] ?? 'xx');
+        $game_name  = $stream['game_name']  ?? 'Unknown';
         $stream_url = 'https://twitch.tv/' . $user_login;
 
         // Replace template placeholders in Twitch thumbnail URL
         $thumbnail = $stream['thumbnail_url'] ?? '';
         $thumbnail = \str_replace(['{width}', '{height}'], ['1280', '720'], $thumbnail);
 
+        // Create embed
         $embed = new Embed();
         $embed->title($title);
         $embed->url($stream_url);
+        $embed->author($username, $stream_url, $user['profile_image_url'] ?? '');
         $embed->color('6441a5'); // Twitch Purple hex color
-        $embed->footer($username . ' is now live on Twitch!');
+        $embed->footer('Live on Twitch!');
+        $embed->timestamp(new \DateTime('now')->format('Y-m-d H:i'));
 
+        // Add stream thumbnail
         if (!empty($thumbnail)) {
-            $embed->image($thumbnail);
+            $embed->image($thumbnail . '?' . \md5((string) \time())); // bypass cache
         }
 
+        // Add little thumbnail containing a "LIVE" icon
+        $embed->thumbnail($_ENV['APP_ROOT_URL'] . '/img/twitch-live.png');
+
+        // Add fields
         $embed->field('Game', $game_name, true);
-        $embed->field('Language', $language, true);
+        $embed->field('Language', $language_string ?? 'Unknown', true);
 
         return $this->sendStreamsEmbed($embed, \sprintf('**%s** just went live streaming **%s**!', $username, $game_name));
     }
