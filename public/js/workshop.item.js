@@ -120,6 +120,11 @@ function disableCommentMoveMode(){
 // Wait for document load
 $(function(e){
 
+    // Show loading spinners
+    $.each($('.workshop-item-image img'), function(e){
+        setImageLoadingHandler(this, "/img/broken-image-256.png");
+    });
+
     // Initialize image lightbox
     var lightbox = new PhotoSwipeLightbox({
         bgOpacity: 0.8,

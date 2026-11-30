@@ -25,53 +25,43 @@ function handleSpoilers()
     });
 }
 
-function setImageLoadingHandler(element, fallbackImage, showSpinner = true)
-{
+function setImageLoadingHandler(element, fallback_image, show_spinner = true) {
     const $img = $(element);
+    const $container = $img.parent().closest(':not(picture):not(a)');
+    let $spinner = $();
+    let tried_fallback = false;
 
-    // Skip <picture>, and only skip <a> if it's purely inline (no block/flex box of its own)
-    let $container = $img.parent();
-    if ($container.is('picture')) {
-        $container = $container.parent();
-    }
-    if ($container.is('a') && $container.css('display') === 'inline') {
-        $container = $container.parent();
-    }
-
-    const addedRelative = $container.css('position') === 'static';
-
-    function cleanup() {
-        $container.find('.spinner').remove();
-        if (addedRelative) {
-            $container.removeClass('position-relative');
-        }
-        $img.fadeTo(400, 1);
+    function finish() {
+        $spinner.remove();
+        $img.off('load error').fadeTo(300, 1);
     }
 
-    function fixBrokenImage() {
-        if ($img.attr('src') !== fallbackImage) {
-            $img.attr('src', fallbackImage);
+    function handleError() {
+        if (!tried_fallback && fallback_image) {
+            tried_fallback = true;
+            $img.attr('src', fallback_image);
         } else {
-            cleanup();
+            finish();
         }
     }
 
-    if ($img[0].complete) {
-        if ($img[0].naturalWidth === 0) {
-            fixBrokenImage();
+    if (element.complete) {
+        if (element.naturalWidth === 0) {
+            handleError();
+        } else {
+            $img.css('opacity', 1);
         }
         return;
     }
 
-    $img.on('error', fixBrokenImage);
-    $img.on('load', cleanup);
+    $img.css('opacity', 0).on('load', finish).on('error', handleError);
 
-    if (showSpinner) {
-        if (addedRelative) {
+    if (show_spinner && $container.length) {
+        if ($container.css('position') === 'static') {
             $container.addClass('position-relative');
         }
-        $container.prepend('<div class="spinner position-absolute top-50 start-50 translate-middle"><div class="spinner-border" style="border-width: 0.186rem;" role="status"><span class="visually-hidden">Loading...</span></div></div>');
-        $img.fadeTo(0, 0);
+        $spinner = $('<div class="position-absolute top-50 start-50 translate-middle text-light pe-none"><div class="spinner-border" role="status"></div></div>');
+        $container.append($spinner);
     }
 }
 

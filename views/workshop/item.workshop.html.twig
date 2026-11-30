@@ -604,32 +604,17 @@
 {% endblock %}
 
 {% block body_javascript %}
+
     <script>
-        $.each($(".workshop-item-image img"), function (e) {
-            if (this.complete) {
-                return;
-            }
-            $(this).on("load", function (e) {
-                $(this).parent().find(".lds-ring").remove();
-                $(this).fadeIn();
-            });
-            $(this)
-                .parent()
-                .prepend(
-                    $(
-                        '<div class="lds-ring"><div></div><div></div><div></div><div></div></div>',
-                    ),
-                );
-            $(this).hide();
-        });
+        var workshop_item = {
+            id: {{ item.id }},
+            slug: '{{ item.name|slugify }}',
+            submitter_id: {{ item.submitter.id ?? 'null' }}
+        }
     </script>
-    <script>
-    var workshop_item = {
-        id: {{ item.id }},
-        slug: '{{ item.name|slugify }}',
-        submitter_id: {{ item.submitter.id ?? 'null' }}
-    }
-</script>
+
     <script type="module" src="{{ asset('/lib/emoji-picker-element/emoji-picker.min.js') }}"></script>
+
     <script src="{{ asset('js/workshop.item.js') }}"></script>
+
 {% endblock %}

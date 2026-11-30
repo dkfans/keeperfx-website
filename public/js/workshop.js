@@ -208,6 +208,7 @@ $(function(){
         window.location.href = '/workshop/browse?' + queryParams.toString();
     });
 
+    // Show loading spinners
     $.each($('.workshop-grid-item-image-container img'), function(e){
         setImageLoadingHandler(this, "/img/broken-image-256.png");
     });
