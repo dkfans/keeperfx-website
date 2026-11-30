@@ -11,6 +11,8 @@ parameters:
 		- ./tests/
 	bootstrapFiles:
 		- ./app/bootstrap/bootstrap.phpstan.php
+	doctrine:
+		objectManagerLoader: ./app/bootstrap/bootstrap.phpstan.doctrine.php
 
 includes:
 	- vendor/phpstan/phpstan-doctrine/extension.neon
