@@ -37,6 +37,9 @@ class TwitchClient
         return $this->access_token;
     }
 
+    /**
+     * @return array<string, string>
+     */
     private function getHeaders(): array
     {
         return [

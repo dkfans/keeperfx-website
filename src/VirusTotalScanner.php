@@ -132,6 +132,9 @@ class VirusTotalScanner
         return $data;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public static function getAnalysisUrl(array $data): false|string
     {
         if (

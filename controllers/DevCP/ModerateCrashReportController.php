@@ -178,7 +178,7 @@ class ModerateCrashReportController
         EntityManager $em,
         FlashMessage $flash,
         $id,
-    ) {
+    ): \Psr\Http\Message\ResponseInterface {
         $crash_report = $em->getRepository(CrashReport::class)->find($id);
         $filename     = $crash_report?->getCrashDumpFilename();
         $extension    = \pathinfo((string) $filename, \PATHINFO_EXTENSION);
@@ -192,7 +192,7 @@ class ModerateCrashReportController
         EntityManager $em,
         FlashMessage $flash,
         $id,
-    ) {
+    ): \Psr\Http\Message\ResponseInterface {
         $crash_report = $em->getRepository(CrashReport::class)->find($id);
         $filename     = $crash_report?->getReplayFilename();
 
@@ -205,7 +205,7 @@ class ModerateCrashReportController
         EntityManager $em,
         FlashMessage $flash,
         $id,
-    ) {
+    ): \Psr\Http\Message\ResponseInterface {
         $crash_report = $em->getRepository(CrashReport::class)->find($id);
         $filename     = $crash_report?->getSaveFilename();
 
@@ -217,7 +217,7 @@ class ModerateCrashReportController
         Request $request,
         Response $response,
         TwigEnvironment $twig,
-    ) {
+    ): Response {
         $response->getBody()->write($twig->render('devcp/save-viewer.devcp.html.twig'));
 
         return $response;

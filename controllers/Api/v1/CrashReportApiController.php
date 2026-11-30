@@ -166,6 +166,8 @@ class CrashReportApiController
      * @param string $error_label used in the error codes, e.g. "SAVEFILE" gives "SAVEFILE_TOO_BIG"
      *
      * @return array{filename: ?string, error: ?string} filename is null when the request had no such file
+     * @param string[] $allowed_extensions
+     * @param array<string, mixed> $post
      */
     private function storeUploadedFile(
         array $post,

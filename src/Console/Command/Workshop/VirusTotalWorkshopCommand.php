@@ -223,7 +223,7 @@ class VirusTotalWorkshopCommand extends Command
                             retry: true,
                             sleep_seconds: 30,
                             max_retries: 10,
-                            on_progress: static function (int $try_count, int $max_retries, int $sleep_seconds) use ($output) {
+                            on_progress: static function (int $try_count, int $max_retries, int $sleep_seconds) use ($output): void {
                                 $output->writeln("\t[>] Waiting for analysis... (Attempt {$try_count}/{$max_retries}) [Sleeping {$sleep_seconds}s]");
                             }
                         );
