@@ -6,20 +6,21 @@ use App\Config\Config;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpNotFoundException;
-use Slim\Psr7\Stream;
 
-class UploadController
+class UploadsDownloadController
 {
     public function outputFile(
         Request $request,
         Response $response,
         string $filename,
     ): Response {
+
+        // Make sure admin uploads are enabled
         if (!isset($_ENV['APP_ADMIN_UPLOAD_ENABLED']) || !$_ENV['APP_ADMIN_UPLOAD_ENABLED']) {
             throw new HttpNotFoundException($request);
         }
 
-        // Get avatar filepath
+        // Get uploaded file filepath
         $filepath = Config::get('storage.path.admin-upload') . '/' . $filename;
 
         // TODO: loop trough folder, compare filenames
@@ -30,20 +31,14 @@ class UploadController
             throw new HttpNotFoundException($request, 'file does not exist');
         }
 
-        // Force file download
-        $stream     = \fopen($filepath, 'r');
-        $cache_time = (int) ($_ENV['APP_ADMIN_UPLOAD_OUTPUT_CACHE_TIME'] ?? 86400);
-        $response   = $response
-            ->withHeader('Pragma', 'public')
-            ->withHeader('Cache-Control', 'max-age=' . $cache_time)
-            ->withHeader('Expires', \gmdate('D, d M Y H:i:s \G\M\T', \time() + $cache_time))
-            ->withHeader('Content-Length', (string) \filesize($filepath))
+        // Force download using X-Accel-Redirect with no caching
+        return $response
+            ->withHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->withHeader('Pragma', 'no-cache')
+            ->withHeader('Expires', '0')
             ->withHeader('Content-Type', 'application/octet-stream')
             ->withHeader('Content-Transfer-Encoding', 'Binary')
-            ->withHeader('Content-Disposition', 'attachment; filename="' . $filename . '"');
-
-        return $response->withBody(
-            new Stream($stream)
-        );
+            ->withHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+            ->withHeader('X-Accel-Redirect', '/internal/upload/download/' . $filename);
     }
 }

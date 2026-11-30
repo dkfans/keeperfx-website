@@ -97,10 +97,9 @@ class WorkshopDownloadController
             }
         }
 
-        // Return download using X-Accel-Redirect (works for Nginx)
+        // Force download using X-Accel-Redirect (works for Nginx)
         return $response
-            ->withHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
-            ->withHeader('Pragma', 'no-cache')
+            ->withHeader('Cache-Control', 'public')
             ->withHeader('Content-Type', 'application/octet-stream')
             ->withHeader('Content-Disposition', 'attachment; filename="' . $file->getFilename() . '"')
             ->withHeader('X-Accel-Redirect', '/internal/workshop/download/' . $workshop_item->getId() . '/' . $file->getStorageFilename());

@@ -58,12 +58,11 @@ $app->group('', static function (RouteCollectorProxy $group): void {
     $group->get('/oauth/disconnect/{provider_name}/{token_name}/{token_value:.+}', [OAuthUserController::class, 'disconnect'])->add(LoggedInMiddleware::class);
     $group->post('/oauth/register/{provider_name}', [OAuthUserController::class, 'register']);
 
-    // Avatar fallback + generator
-    $group->get('/avatar/{filename:[\w\d\-\.]+}', [AvatarController::class, 'outputAvatar']);
+    // Avatar generator
     $group->get('/avatar-generate/{size:\d+}/{username}.png', [AvatarController::class, 'generateAvatarPng']);
 
     // Public download route for admin uploads
-    $group->get('/uploads/{filename:[\w\d\(\)\_\-\.]+}', [UploadController::class, 'outputFile']);
+    $group->get('/uploads/{filename:[\w\d\(\)\_\-\.]+}', [UploadsDownloadController::class, 'outputFile']);
 
     // Web installer download route
     $group->get('/download/web-installer/{name_hash}/{filename:[\w\d\(\)\_\-\.]+}', [WebInstallerController::class, 'outputFile']);
@@ -258,10 +257,6 @@ $app->group('', static function (RouteCollectorProxy $group): void {
 
         // Download file
         $group->get('/download/{item_id:\d+}/{file_id:\d+}/{filename}', [Workshop\WorkshopDownloadController::class, 'download']);
-
-        // Image fallbacks
-        // These should be served by the webserver
-        $group->get('/image/{id:\d+}/{filename}', [Workshop\WorkshopImageController::class, 'outputImage']);
 
         // Workshop item upload (LOGGED IN)
         $group->get('/upload', [Workshop\WorkshopUploadController::class, 'uploadIndex'])->add(LoggedInMiddleware::class);

@@ -8,10 +8,14 @@ use Doctrine\ORM\EntityManager;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpNotFoundException;
-use Slim\Psr7\Stream;
 
 class WebInstallerController
 {
+    /**
+     * A file output endpoint so users don't see the launcher version in the URL.
+     *
+     * This way they can't get confused about what installer they are actually downloading, which is irrelevant because it auto updates.
+     */
     public function outputFile(
         Request $request,
         Response $response,
@@ -39,21 +43,13 @@ class WebInstallerController
                     throw new HttpNotFoundException($request, 'file does not exist');
                 }
 
-                // Force file download
-                $stream     = \fopen($filepath, 'r');
-                $cache_time = (int) ($_ENV['APP_WEB_INSTALLER_DOWNLOAD_CACHE_TIME'] ?? 1209600);
-                $response   = $response
-                    ->withHeader('Pragma', 'public')
-                    ->withHeader('Cache-Control', 'max-age=' . $cache_time)
-                    ->withHeader('Expires', \gmdate('D, d M Y H:i:s \G\M\T', \time() + $cache_time))
-                    ->withHeader('Content-Length', (string) \filesize($filepath))
+                // Force download using X-Accel-Redirect (works for Nginx)
+                return $response
+                    ->withHeader('Cache-Control', 'public')
                     ->withHeader('Content-Type', 'application/octet-stream')
                     ->withHeader('Content-Transfer-Encoding', 'Binary')
-                    ->withHeader('Content-Disposition', 'attachment; filename="' . $filename . '"');
-
-                return $response->withBody(
-                    new Stream($stream)
-                );
+                    ->withHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+                    ->withHeader('X-Accel-Redirect', '/internal/launcher/download/' . $launcher_release->getName() . '/' . $filename);
             }
         }
 
