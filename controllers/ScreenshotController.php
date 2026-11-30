@@ -20,7 +20,8 @@ class ScreenshotController
                 'thumbnail_src_jxl' => '/screenshots/thumbnail/keeperfx-new-map-scripts.jxl',
                 'width'             => 1920,
                 'height'            => 1080,
-                'title'             => 'New level script commands',
+                'title'             => 'Improved scripting support',
+                'caption'           => 'Includes many new DKScript commands as well as LUA support for much deeper customization.',
             ],
             [
                 'src'               => '/screenshots/keeperfx-customizability.png',
@@ -29,6 +30,7 @@ class ScreenshotController
                 'width'             => 1920,
                 'height'            => 1080,
                 'title'             => 'Customizability',
+                'caption'           => 'Mapmakers and modders can easily add custom creatures, sounds, textures, and much more.',
             ],
             [
                 'src'               => '/screenshots/keeperfx-ctrl-hold-mine.png',
@@ -37,6 +39,7 @@ class ScreenshotController
                 'width'             => 1745,
                 'height'            => 982,
                 'title'             => 'Bulk mining',
+                'caption'           => 'Hold a keybind to expand your mining selection box and designate large areas to dig at once.',
             ],
             [
                 'src'               => '/screenshots/keeperfx-drag-rooms.png',
@@ -45,6 +48,7 @@ class ScreenshotController
                 'width'             => 1225,
                 'height'            => 869,
                 'title'             => 'Place rooms by dragging an area',
+                'caption'           => 'Click and drag to lay out rooms of any size in one motion, just like in Dungeon Keeper 2.',
             ],
             [
                 'src'               => '/screenshots/keeperfx-shift-room-creation.png',
@@ -53,6 +57,7 @@ class ScreenshotController
                 'width'             => 1024,
                 'height'            => 687,
                 'title'             => 'Smart room placement',
+                'caption'           => 'Automatically size and fill an entire available area with a room.',
             ],
             [
                 'src'               => '/screenshots/keeperfx-new-sprites-and-textures.png',
@@ -61,6 +66,7 @@ class ScreenshotController
                 'width'             => 1273,
                 'height'            => 654,
                 'title'             => 'Extra textures and sprites',
+                'caption'           => 'Includes bundled textures and sprites that mapmakers can use right out of the box.',
             ],
             [
                 'src'               => '/screenshots/keeperfx-higher-render-distance.png',
@@ -69,6 +75,7 @@ class ScreenshotController
                 'width'             => 1609,
                 'height'            => 943,
                 'title'             => 'Higher render distance',
+                'caption'           => 'Greatly increased view distance lets you see much further across your dungeon.',
             ],
             [
                 'src'               => '/screenshots/keeperfx-far-zoom.jpg',
@@ -77,6 +84,7 @@ class ScreenshotController
                 'width'             => 1660,
                 'height'            => 934,
                 'title'             => 'Far zoom',
+                'caption'           => 'Zoom out much further to oversee larger sections of your dungeon at once.',
             ],
             [
                 'src'               => '/screenshots/keeperfx-new-hotkeys.jpg',
@@ -85,6 +93,7 @@ class ScreenshotController
                 'width'             => 1587,
                 'height'            => 893,
                 'title'             => 'New hotkeys',
+                'caption'           => 'Dozens of new quality-of-life hotkeys make dungeon management easier.',
             ],
             [
                 'src'               => '/screenshots/keeperfx-multiplayer.jpg',
@@ -93,6 +102,7 @@ class ScreenshotController
                 'width'             => 1389,
                 'height'            => 799,
                 'title'             => 'Modern multiplayer support',
+                'caption'           => 'Supports up to 8 players with a built-in master lobby and improved networking code.',
             ],
         ];
 

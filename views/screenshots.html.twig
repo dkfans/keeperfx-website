@@ -4,74 +4,118 @@
 
 {% block content %}
 
-{{ render_flash_messages() }}
+    {{ render_flash_messages() }}
 
-<div class="content-box bg-keeper bd-keeper">
-    <div class="content-header">
-        <h2>KeeperFX Screenshots</h2>
-    </div>
-    <div class="content-body">
+    <div class="content-box bg-keeper bd-keeper">
+        <div class="content-header">
+            <h2>KeeperFX Screenshots</h2>
+        </div>
+        <div class="content-body">
 
-        <div style="display: flex; align-content: center;">
+            <div style="display: flex; align-content: center;">
 
-            <div id="screenshots">
+                <div id="screenshots">
 
-                {% for screenshot in screenshots %}
-                    <div class="screenshot-container">
-                        <div class="screenshot-image-container">
-                            <a href="{{ screenshot.src }}"
-                            data-pswp-width="{{ screenshot.width }}"
-                            data-pswp-height="{{ screenshot.height }}"
-                            data-cropped="true"
-                            target="_blank">
-                                <picture>
-                                    <source type="image/jxl" srcset="{{ screenshot.thumbnail_src_jxl }}">
-                                    <img src="{{ screenshot.thumbnail_src }}" alt="{{ screenshot.title }}">
-                                </picture>
-                            </a>
+                    {% for screenshot in screenshots %}
+                        <div class="screenshot-container">
+                            <div class="screenshot-image-container">
+                                <a
+                                    href="{{ screenshot.src }}"
+                                    data-pswp-width="{{ screenshot.width }}"
+                                    data-pswp-height="{{ screenshot.height }}"
+                                    data-cropped="true"
+                                    target="_blank"
+                                >
+                                    <picture>
+                                        <source type="image/jxl" srcset="{{ screenshot.thumbnail_src_jxl }}">
+                                        <img src="{{ screenshot.thumbnail_src }}" alt="{{ screenshot.title }}">
+                                    </picture>
+
+                                    <span class="hidden-caption-content">
+                                        <h4>{{ screenshot.title }}</h4>
+                                        {% if screenshot.caption is defined %}<p>{{ screenshot.caption }}</p>{% endif %}
+                                    </span>
+                                </a>
+                            </div>
+                            <span class="screenshot-title">
+                                {{ screenshot.title }}
+                            </span>
                         </div>
-                        <span class="screenshot-title">
-                            {{ screenshot.title }}
-                        </span>
-                    </div>
-                {% endfor %}
+                    {% endfor %}
+
+                </div>
 
             </div>
 
         </div>
-
     </div>
-</div>
 
-{# Make page load nicer when using instantclick #}
-<div style="height: 61px"></div>
+    {# Make page load nicer when using instantclick #}
+    <div style="height: 61px"></div>
 
 
 {% endblock %}
 
 {% block body_javascript %}
     <script>
-        $(function(){
-
-            $.each($('.screenshot-image-container img'), function(e){
+        $(function () {
+            $.each($(".screenshot-image-container img"), function (e) {
                 setImageLoadingHandler(this, "/img/broken-image-256.png");
             });
 
             // Initialize image lightbox
             var lightbox = new PhotoSwipeLightbox({
                 bgOpacity: 0.8,
-                gallery: '#screenshots',
-                children: 'a',
+                gallery: "#screenshots",
+                children: "a",
                 pswpModule: PhotoSwipe,
-                mainClass: 'pswp-with-perma-preloader',
+                mainClass: "pswp-with-perma-preloader",
+            });
+
+            lightbox.on("uiRegister", function () {
+                lightbox.pswp.ui.registerElement({
+                    name: "caption",
+                    order: 9,
+                    isButton: false,
+                    appendTo: "root",
+                    html: "<no caption>",
+                    onInit: (el, pswp) => {
+                        lightbox.pswp.on("change", () => {
+                            const currSlideElement =
+                                lightbox.pswp.currSlide.data.element;
+
+                            let captionHTML = "";
+
+                            if (currSlideElement) {
+                                const hiddenCaption = currSlideElement.querySelector(
+                                    ".hidden-caption-content",
+                                );
+                                if (hiddenCaption) {
+                                    // get caption from element with class hidden-caption-content
+                                    captionHTML = hiddenCaption.innerHTML;
+                                } else {
+                                    // get caption from alt attribute
+                                    captionHTML = currSlideElement
+                                        .querySelector("img")
+                                        .getAttribute("alt");
+                                }
+                            }
+
+                            $(el).addClass("bg-keeper");
+                            $(el).addClass("bd-keeper");
+
+                            el.innerHTML = captionHTML || "";
+                        });
+                    },
+                });
             });
 
             // Init lightbox
             lightbox.init();
 
             // Preload the full sizes screenshots
-            $('a[href^="/screenshot/"]').each(function(){
-                let url = $(this).attr('href');
+            $('a[href^="/screenshot/"]').each(function () {
+                let url = $(this).attr("href");
                 if (url) {
                     var img = new Image();
                     img.src = url;
