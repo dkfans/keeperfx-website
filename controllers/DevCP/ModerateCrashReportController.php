@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityManager;
 use GuzzleHttp\Psr7\LazyOpenStream;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Exception\HttpNotFoundException;
 use Twig\Environment as TwigEnvironment;
 
 class ModerateCrashReportController
@@ -182,7 +183,7 @@ class ModerateCrashReportController
         $filename     = $crash_report?->getCrashDumpFilename();
         $extension    = \pathinfo((string) $filename, \PATHINFO_EXTENSION);
 
-        return $this->serveAttachment($response, $flash, $crash_report, 'crash-report-dump', $filename, 'dump.' . ($extension === 'gz' ? 'dmp.gz' : $extension), 'Crash dump');
+        return $this->serveAttachment($request, $response, $flash, $crash_report, 'crash-report-dump', $filename, 'dump.' . ($extension === 'gz' ? 'dmp.gz' : $extension), 'Crash dump');
     }
 
     public function downloadReplay(
@@ -195,7 +196,7 @@ class ModerateCrashReportController
         $crash_report = $em->getRepository(CrashReport::class)->find($id);
         $filename     = $crash_report?->getReplayFilename();
 
-        return $this->serveAttachment($response, $flash, $crash_report, 'crash-report-replay', $filename, 'replay.' . \pathinfo((string) $filename, \PATHINFO_EXTENSION), 'Replay');
+        return $this->serveAttachment($request, $response, $flash, $crash_report, 'crash-report-replay', $filename, 'replay.' . \pathinfo((string) $filename, \PATHINFO_EXTENSION), 'Replay');
     }
 
     public function downloadSave(
@@ -208,7 +209,7 @@ class ModerateCrashReportController
         $crash_report = $em->getRepository(CrashReport::class)->find($id);
         $filename     = $crash_report?->getSaveFilename();
 
-        return $this->serveAttachment($response, $flash, $crash_report, 'crash-report-savefile', $filename, 'save.' . \pathinfo((string) $filename, \PATHINFO_EXTENSION), 'Save file');
+        return $this->serveAttachment($request, $response, $flash, $crash_report, 'crash-report-savefile', $filename, 'save.' . \pathinfo((string) $filename, \PATHINFO_EXTENSION), 'Save file');
     }
 
     /** Opens a save or replay in the browser; the file never leaves the developer's machine. */
@@ -222,13 +223,11 @@ class ModerateCrashReportController
         return $response;
     }
 
-    private function serveAttachment(Response $response, FlashMessage $flash, ?CrashReport $crash_report, string $storage_key, ?string $filename, string $download_suffix, string $label): Response
+    private function serveAttachment(Request $request, Response $response, FlashMessage $flash, ?CrashReport $crash_report, string $storage_key, ?string $filename, string $download_suffix, string $label): Response
     {
         $filepath = $filename ? Config::get('storage.path.' . $storage_key) . '/' . $filename : null;
         if ($filepath === null || !\file_exists($filepath)) {
-            $flash->warning($label . ' not found.');
-
-            return $response->withHeader('Location', '/dev/crash-report/list')->withStatus(302);
+            throw new HttpNotFoundException($request, 'file does not exist');
         }
 
         return $response
