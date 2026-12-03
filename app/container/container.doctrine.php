@@ -5,6 +5,7 @@ use Doctrine\ORM\ORMSetup;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Adapter\ProxyAdapter;
 
 /*
  * Doctrine container definitions
@@ -42,7 +43,7 @@ return [
             Config::get('doctrine.entity_dirs'),
             Config::get('doctrine.dev_mode'),
             Config::get('doctrine.proxy_dir'),
-            $cache
+            new ProxyAdapter($cache, 'doctrine_orm')
         );
 
         // Enable PHP native lazy objects
@@ -58,12 +59,12 @@ return [
 
         // Enable query cache
         if (Config::get('doctrine.enable_query_cache')) {
-            $orm_config->setQueryCache($cache);
+            $orm_config->setQueryCache(new ProxyAdapter($cache, 'doctrine_query_cache'));
         }
 
         // Enable result cache
         if (Config::get('doctrine.enable_result_cache')) {
-            $orm_config->setResultCache($cache);
+            $orm_config->setResultCache(new ProxyAdapter($cache, 'doctrine_result_cache'));
         }
 
         return $orm_config;

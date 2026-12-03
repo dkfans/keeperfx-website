@@ -1,13 +1,18 @@
 <?php
 
 use App\Config\Config;
-use Psr\SimpleCache\CacheInterface;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\Cache\Adapter\ProxyAdapter;
+use Symfony\Component\Cache\Psr16Cache;
 
 return [
     Compwright\PhpSession\Factory::class => DI\create(),
 
-    Compwright\PhpSession\Manager::class => static function (Compwright\PhpSession\Factory $factory, CacheInterface $cache): Compwright\PhpSession\Manager {
-        return $factory->psr16Session($cache, Config::get('session'));
+    Compwright\PhpSession\Manager::class => static function (Compwright\PhpSession\Factory $factory, CacheItemPoolInterface $cache): Compwright\PhpSession\Manager {
+        return $factory->psr16Session(
+            new Psr16Cache(new ProxyAdapter($cache, 'session')),
+            Config::get('session')
+        );
     },
 
     Compwright\PhpSession\Session::class => static function (Compwright\PhpSession\Manager $manager): ?Compwright\PhpSession\Session {
