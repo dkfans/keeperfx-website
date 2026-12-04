@@ -27,15 +27,69 @@ return [
 
     'orm_naming_strategy' => new Doctrine\ORM\Mapping\UnderscoreNamingStrategy(\CASE_LOWER),
 
-    'proxy_dir' => Config::get('cache.file_storage_dir') . '/doctrine/proxy',
+    // Metadata cache
+    // Caches the ORM metadata
+    'metadata_cache' => [
 
-    'proxy_class_generation' => $_ENV['APP_ENV'] === 'dev' ?
-        Doctrine\ORM\Proxy\ProxyFactory::AUTOGENERATE_ALWAYS :
-        Doctrine\ORM\Proxy\ProxyFactory::AUTOGENERATE_FILE_NOT_EXISTS,
+        // All metadata objects will use this cache when enabled
+        'enabled' => ($_ENV['APP_ENV'] === 'dev') ? false : true,
+        // The default time-to-live (in seconds) for cache items that do not define their TTL
+        // 0 = items to be stored indefinitely
+        'default_ttl' => 0, // indefinite
 
-    'enable_query_cache' => true, // Cache the conversion of DQL to SQL
+    ],
 
-    'enable_result_cache' => true, // Only specific chosen queries will use this cache if enabled
+    // Hydration cache
+    // Caches the mapping metadata used to hydrate database result rows into objects/arrays
+    'hydration_cache' => [
+
+        // All hydration objects will use this cache when enabled
+        'enabled' => ($_ENV['APP_ENV'] === 'dev') ? false : true,
+        // The default time-to-live (in seconds) for cache items that do not define their TTL
+        // 0 = items to be stored indefinitely
+        'default_ttl' => 0, // indefinite
+
+    ],
+
+    // Query cache
+    // Caches the underlying conversion of DQL to SQL
+    'query_cache' => [
+
+        // Only specific chosen queries will use this cache if enabled
+        'enabled' => ($_ENV['APP_ENV'] === 'dev') ? false : true,
+        // The default time-to-live (in seconds) for cache items that do not define their TTL
+        // 0 = items to be stored indefinitely
+        'default_ttl' => 0, // indefinite
+    ],
+
+    // Result cache
+    // Caches the results from queries and ORM
+    'result_cache' => [
+
+        // Only specific chosen results will use this cache if enabled
+        // 'enabled' => ($_ENV['APP_ENV'] === 'dev') ? false : true,
+        'enabled' => true,
+
+        // The default time-to-live (in seconds) for cache items that do not define their TTL
+        // 0 = items to be stored indefinitely
+        'default_ttl' => 3600, // 1 hour
+    ],
+
+    // Second level cache
+    // Caches entity data and associations across requests
+    'second_level_cache' => [
+
+        // 'enabled' => ($_ENV['APP_ENV'] === 'dev') ? false : true,
+        'enabled' => true,
+
+        'default_lifetime' => 3600, // 1 hour
+
+        'default_lock_lifetime' => 60,   // 1 minute (used for READ_WRITE regions)
+
+        'regions' => [
+            // 'my_custom_region' => 86400,
+        ],
+    ],
 
     'migration_config' => [
         'table_storage' => [

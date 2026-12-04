@@ -68,7 +68,6 @@ class ModerateWorkshopEditController
         FlashMessage $flash,
         Account $account,
         UploadSizeHelper $upload_size_helper,
-        WorkshopCache $workshop_cache,
         int $id,
     ) {
         // Check if workshop item exists
@@ -334,8 +333,8 @@ class ModerateWorkshopEditController
         WorkshopHelper::removeThumbnail($em, $workshop_item);
         WorkshopHelper::generateThumbnail($em, $workshop_item);
 
-        // Clear the workshop browse page cache so it reflects the new data
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Clear the cache so it reflects the new data
+        $em->getConfiguration()->getResultCache()?->clear();
 
         $flash->success('Workshop item updated!');
         $response = $response->withHeader('Location', '/moderate/workshop/' . $workshop_item->getId())->withStatus(302);
@@ -351,7 +350,6 @@ class ModerateWorkshopEditController
         Account $account,
         EntityManager $em,
         CsrfGuard $csrf_guard,
-        WorkshopCache $workshop_cache,
         LoggerInterface $logger,
         int $id,
         string $token_name,
@@ -387,8 +385,8 @@ class ModerateWorkshopEditController
         $em->remove($workshop_item);
         $em->flush();
 
-        // Clear the workshop browse page cache so it reflects the new data
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Clear the cache so it reflects the new data
+        $em->getConfiguration()->getResultCache()?->clear();
 
         $flash->success('The workshop item has been removed.');
         $response = $response->withHeader('Location', '/moderate/workshop/list')->withStatus(302);

@@ -23,7 +23,6 @@ class WorkshopRatingController
         Account $account,
         EntityManager $em,
         CsrfGuard $csrf_guard,
-        WorkshopCache $workshop_cache,
         WorkshopRatingTwigExtension $workshop_rating_extension,
         int $id,
     ): Response {
@@ -79,8 +78,8 @@ class WorkshopRatingController
         $workshop_item->setRatingScore($rating_data['score']);
         $em->flush();
 
-        // Clear the workshop browse page cache so it reflects the new data
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Clear the cache so it reflects the new data
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Return
         $response->getBody()->write(
@@ -113,7 +112,6 @@ class WorkshopRatingController
         EntityManager $em,
         CsrfGuard $csrf_guard,
         WorkshopRatingTwigExtension $workshop_rating_extension,
-        WorkshopCache $workshop_cache,
         int $id,
     ): Response {
         $post  = $request->getParsedBody();
@@ -164,8 +162,8 @@ class WorkshopRatingController
         $workshop_item->setDifficultyRatingScore($rating_data['score']);
         $em->flush();
 
-        // Clear the workshop browse page cache so it reflects the new data
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Clear the cache so it reflects the new data
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Return
         $response->getBody()->write(
@@ -195,7 +193,6 @@ class WorkshopRatingController
         EntityManager $em,
         CsrfGuard $csrf_guard,
         WorkshopRatingTwigExtension $workshop_rating_extension,
-        WorkshopCache $workshop_cache,
         int $id,
     ): Response {
         // Output JSON
@@ -253,8 +250,8 @@ class WorkshopRatingController
         $workshop_item->setRatingScore($rating_score);
         $em->flush();
 
-        // Clear the workshop browse page cache so it reflects the new data
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Clear the cache so it reflects the new data
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Return
         $response->getBody()->write(
@@ -284,7 +281,6 @@ class WorkshopRatingController
         EntityManager $em,
         CsrfGuard $csrf_guard,
         WorkshopRatingTwigExtension $workshop_rating_extension,
-        WorkshopCache $workshop_cache,
         int $id,
     ): Response {
         // Output JSON
@@ -342,8 +338,8 @@ class WorkshopRatingController
         $workshop_item->setDifficultyRatingScore($rating_score);
         $em->flush();
 
-        // Clear the workshop browse page cache so it reflects the new data
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Clear the cache so it reflects the new data
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Return
         $response->getBody()->write(

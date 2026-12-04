@@ -5,6 +5,7 @@ namespace App\Console\Command\User;
 use App\Config\Config;
 use App\Entity\User;
 use App\Entity\UserCookieToken;
+use App\Entity\UserEmailVerification;
 use App\Entity\UserIpLog;
 use App\Entity\UserNotification;
 use App\Entity\UserNotificationSetting;
@@ -15,7 +16,6 @@ use App\Entity\WorkshopCommentReport;
 use App\Entity\WorkshopDifficultyRating;
 use App\Entity\WorkshopItem;
 use App\Entity\WorkshopRating;
-use App\Workshop\WorkshopCache;
 use Doctrine\ORM\EntityManager;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\QuestionHelper;
@@ -30,7 +30,6 @@ class MergeUsersCommand extends Command
 {
     public function __construct(
         private EntityManager $em,
-        private WorkshopCache $workshop_cache,
     ) {
         parent::__construct();
     }
@@ -93,16 +92,17 @@ class MergeUsersCommand extends Command
                 $main_user->setEmail($secondary_user->getEmail());
                 $main_user->setEmailVerified($secondary_user->isEmailVerified());
                 $output->writeln("[+] Move <info>{$secondary_user->getEmail()}</info> to <info>{$main_username}</info>");
+
+                // Move possible email verification
+                $email_verification = $this->em->getRepository(UserEmailVerification::class)->findOneBy(['user', $secondary_user]);
+                if ($email_verification !== null) {
+                    $email_verification->setUser($main_user);
+                    $output->writeln('[+] Move email verification token');
+                }
             } else {
                 $output->writeln("[?] <info>{$main_username}</info> already has an email address: <info>{$main_user->getEmail()}</info>");
                 $output->writeln("[+] Remove <info>{$secondary_user->getEmail()}</info>");
             }
-        }
-
-        // Move possible email verification
-        if ($secondary_user->getEmailVerification() !== null) {
-            $secondary_user->getEmailVerification()->setUser($main_user);
-            $output->writeln('[+] Move email verification token');
         }
 
         // Move country
@@ -372,8 +372,8 @@ class MergeUsersCommand extends Command
             }
         }
 
-        // Clear the workshop cache
-        $this->workshop_cache->clearAllCachedBrowsePageData();
+        // Clear the cache
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Success
         return Command::SUCCESS;

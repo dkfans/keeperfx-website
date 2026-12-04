@@ -28,6 +28,7 @@
         "crunzphp/crunz": "^3.4",
         "doctrine/migrations": "^3.8",
         "doctrine/orm": "^3.0",
+        "doctrine/orm-plugin-second-level-cache": "^1.0",
         "fgribreau/mailchecker": "^6.0",
         "filp/whoops": "^2.14",
         "gemorroj/archive7z": "^5.9",

@@ -388,7 +388,6 @@ class ModerateWorkshopEditFilesController
         EntityManager $em,
         CsrfGuard $csrf_guard,
         WorkshopBrokenFileHandler $broken_file_handler,
-        WorkshopCache $workshop_cache,
         int $item_id,
         int $file_id,
         string $token_name,
@@ -420,8 +419,8 @@ class ModerateWorkshopEditFilesController
         // Mark file as broken
         $broken_file_handler->markFileAsBroken($workshop_file, true);
 
-        // Refresh workshop cache
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Refresh cache
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Redirect back to file list
         $flash->success('The file has been successfully marked as broken.');
@@ -437,7 +436,6 @@ class ModerateWorkshopEditFilesController
         EntityManager $em,
         CsrfGuard $csrf_guard,
         WorkshopBrokenFileHandler $broken_file_handler,
-        WorkshopCache $workshop_cache,
         int $item_id,
         int $file_id,
         string $token_name,
@@ -469,8 +467,8 @@ class ModerateWorkshopEditFilesController
         // Mark file as broken
         $broken_file_handler->unmarkFileAsBroken($workshop_file, true);
 
-        // Refresh workshop cache
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Refresh cache
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Redirect back to file list
         $flash->success('The file has been successfully unmarked as broken.');

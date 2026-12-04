@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Account;
 use App\Entity\User;
+use App\Entity\UserEmailVerification;
 use App\FlashMessage;
 use Compwright\PhpSession\Session;
 use Doctrine\ORM\EntityManager;
@@ -57,7 +58,7 @@ class EmailVerificationController
         }
 
         // Get verification
-        $verification = $user->getEmailVerification();
+        $verification = $em->getRepository(UserEmailVerification::class)->findOneBy(['user' => $user]);
 
         // Verify the token
         if ($verification === null || $verification->getToken() !== $token) {

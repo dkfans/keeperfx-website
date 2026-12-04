@@ -48,7 +48,6 @@ class WorkshopUploadController
         UploadSizeHelper $upload_size_helper,
         DiscordNotifier $discord_notifier,
         NotificationCenter $nc,
-        WorkshopCache $workshop_cache,
         LoggerInterface $logger,
     ) {
 
@@ -339,8 +338,8 @@ class WorkshopUploadController
             ]
         );
 
-        // Clear the workshop browse page cache so it reflects the new data
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Clear the cache so it reflects the new data
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Show upload success message and redirect to workshop item page
         $flash->success('Your workshop item has been uploaded!');

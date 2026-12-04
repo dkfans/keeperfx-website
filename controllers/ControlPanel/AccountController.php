@@ -8,11 +8,11 @@ use App\Config\Config;
 use App\Entity\User;
 use App\Entity\UserBio;
 use App\Entity\UserCookieToken;
+use App\Entity\UserEmailVerification;
 use App\FlashMessage;
 use App\Helper\ThumbnailHelper;
 use App\Theme;
 use App\UploadSizeHelper;
-use App\Workshop\WorkshopCache;
 use Compwright\PhpSession\Session;
 use Dflydev\FigCookies\FigResponseCookies;
 use Dflydev\FigCookies\Modifier\SameSite;
@@ -241,6 +241,7 @@ class AccountController
         FlashMessage $flash,
         Session $session,
         CacheInterface $cache,
+        EntityManager $em,
         string $token_name,
         string $token_value,
     ) {
@@ -258,7 +259,7 @@ class AccountController
         }
 
         // Get the verification
-        $verification = $account->getUser()->getEmailVerification();
+        $verification = $em->getRepository(UserEmailVerification::class)->findOneBy(['user' => $account->getUser()]);
         if (!$verification) {
 
             // Create new verification
@@ -322,7 +323,7 @@ class AccountController
         }
 
         // Check if this user needed to be verified
-        $verification = $account->getUser()->getEmailVerification();
+        $verification = $em->getRepository(UserEmailVerification::class)->findOneBy(['user' => $account->getUser()]);
         if ($verification) {
             $em->remove($verification);
         }
@@ -418,7 +419,6 @@ class AccountController
         EntityManager $em,
         FlashMessage $flash,
         UploadSizeHelper $upload_size_helper,
-        WorkshopCache $workshop_cache,
     ) {
         // Get avatar file
         $files = $request->getUploadedFiles();
@@ -511,7 +511,7 @@ class AccountController
         $em->flush();
 
         // We have to clear the workshop browse cache because our avatar is visible there
-        $workshop_cache->clearAllCachedBrowsePageData();
+        $em->getConfiguration()->getResultCache()?->clear();
 
         $flash->success('You have successfully updated your avatar!');
         $response = $response->withHeader('Location', '/account')->withStatus(302);
@@ -526,7 +526,6 @@ class AccountController
         EntityManager $em,
         FlashMessage $flash,
         CsrfGuard $csrf_guard,
-        WorkshopCache $workshop_cache,
         string $token_name,
         string $token_value,
     ) {
@@ -574,7 +573,7 @@ class AccountController
         $em->flush();
 
         // We have to clear the workshop browse cache because our avatar was visible there
-        $workshop_cache->clearAllCachedBrowsePageData();
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Success
         $flash->success('Your avatar has been successfully removed!');
@@ -645,7 +644,7 @@ class AccountController
         $response->getBody()->write(
             \json_encode([
                 'success' => true,
-                'csrf' => [
+                'csrf'    => [
                     'keys' => [
                         'name'  => $csrf_guard->getTokenNameKey(),
                         'value' => $csrf_guard->getTokenValueKey(),

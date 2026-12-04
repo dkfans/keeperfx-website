@@ -3,11 +3,13 @@
 namespace App\Entity;
 
 use App\Enum\WorkshopCategory;
+use App\Repository\WorkshopItemRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: WorkshopItemRepository::class)]
+#[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
 #[ORM\HasLifecycleCallbacks]
 class WorkshopItem
 {
