@@ -10,26 +10,32 @@ use App\Mailer;
 use App\Notifications\Exception\NotificationClassNotFoundException;
 use App\Notifications\Exception\NotificationException;
 use Doctrine\ORM\EntityManager;
+use Psr\Cache\CacheItemPoolInterface;
 use Psr\SimpleCache\CacheInterface;
+use Symfony\Component\Cache\Adapter\ProxyAdapter;
+use Symfony\Component\Cache\Psr16Cache;
 
 class NotificationCenter
 {
     private const CACHE_KEY_NOTIFICATIONS = 'unread-notif-uid-%s';
+
+    private CacheInterface $cache;
 
     private ?array $unread_notifications = null;
 
     public function __construct(
         private Account $account,
         private EntityManager $em,
-        private CacheInterface $cache,
+        private CacheItemPoolInterface $cache_item_pool,
         private NotificationSettings $notification_settings,
         private Mailer $mailer,
     ) {
+        $this->cache = new Psr16Cache(new ProxyAdapter($cache_item_pool, 'unread-notification'));
 
         if ($this->account->isLoggedIn()) {
 
             // Get cached unread notifications
-            $count = $cache->get($this->getUserCacheKey());
+            $count = $this->cache->get($this->getUserCacheKey());
             if ($count !== null) {
                 $this->unread_notifications = $count;
             }
@@ -307,7 +313,7 @@ class NotificationCenter
     }
 
     /**
-     * @return \App\Notifications\NotificationInterface[]
+     * @return NotificationInterface[]
      */
     public function getAllNotifications(): array
     {
