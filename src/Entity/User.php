@@ -73,9 +73,11 @@ class User
 
     #[ORM\OneToMany(targetEntity: UserAward::class, mappedBy: 'user')]
     #[ORM\OrderBy(['weight' => 'ASC'])]
+    #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $awards;
 
     #[ORM\OneToMany(targetEntity: WorkshopItem::class, mappedBy: 'submitter')]
+    #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $workshop_items;
 
     #[ORM\OneToMany(targetEntity: WorkshopComment::class, mappedBy: 'user')]

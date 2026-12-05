@@ -38,12 +38,15 @@ class GithubRelease
     private bool $commits_handled = false;
 
     #[ORM\ManyToOne(targetEntity: NewsArticle::class)]
+    #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private ?NewsArticle $linked_news_post = null;
 
     #[ORM\OneToMany(targetEntity: GitCommit::class, mappedBy: 'release')]
+    #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $commits;
 
     #[ORM\OneToMany(targetEntity: ReleaseMirror::class, mappedBy: 'release')]
+    #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $mirrors;
 
     public function __construct()

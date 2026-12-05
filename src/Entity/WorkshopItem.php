@@ -23,6 +23,7 @@ class WorkshopItem
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
+    #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private ?User $submitter = null;
 
     #[ORM\Column(nullable: true)]
@@ -82,15 +83,18 @@ class WorkshopItem
 
     #[ORM\OneToMany(targetEntity: WorkshopImage::class, mappedBy: 'item')]
     #[ORM\OrderBy(['weight' => 'ASC'])]
+    #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $images;
 
     #[ORM\OneToMany(targetEntity: WorkshopRating::class, mappedBy: 'item')]
+    #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $ratings;
 
     #[ORM\Column(type: 'decimal', precision: 3, scale: 2, nullable: true)]
     private ?float $rating_score = null;
 
     #[ORM\OneToMany(targetEntity: WorkshopDifficultyRating::class, mappedBy: 'item')]
+    #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $difficulty_ratings;
 
     #[ORM\Column(type: 'decimal', precision: 3, scale: 2, nullable: true)]
@@ -98,9 +102,11 @@ class WorkshopItem
 
     #[ORM\OneToMany(targetEntity: WorkshopComment::class, mappedBy: 'item')]
     #[ORM\OrderBy(['created_timestamp' => 'DESC'])]
+    #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $comments;
 
     #[ORM\OneToMany(targetEntity: WorkshopBrokenFile::class, mappedBy: 'original_item')]
+    #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $broken_files;
 
     #[ORM\Column]

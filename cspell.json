@@ -158,6 +158,7 @@
         "nicklaw",
         "nodelay",
         "nomodule",
+        "NONSTRICT",
         "nopjmp",
         "nopush",
         "nowrap",
