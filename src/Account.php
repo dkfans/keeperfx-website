@@ -11,7 +11,7 @@ use App\Entity\UserLog;
 use App\Entity\UserOAuthToken;
 use App\Enum\UserRole;
 use App\Helper\IpHelper;
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 use Dflydev\FigCookies\Modifier\SameSite;
 use Dflydev\FigCookies\SetCookie;
 use Doctrine\ORM\EntityManager;

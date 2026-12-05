@@ -13,4 +13,6 @@ return [
     App\Middleware\UserIpChangeLoggerMiddleware::class,
 
     new RKA\Middleware\IpAddress(),
+
+    App\Middleware\SessionMiddleware::class,
 ];

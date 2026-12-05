@@ -9,7 +9,7 @@ use App\Entity\UserOAuthToken;
 use App\Enum\UserRole;
 use App\FlashMessage;
 use App\OAuth\OAuthProviderService;
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 use Doctrine\ORM\EntityManager;
 use League\OAuth2\Client\Token\AccessTokenInterface;
 use Psr\Http\Message\ResponseInterface;

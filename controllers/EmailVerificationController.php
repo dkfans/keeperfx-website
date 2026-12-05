@@ -6,7 +6,7 @@ use App\Account;
 use App\Entity\User;
 use App\Entity\UserEmailVerification;
 use App\FlashMessage;
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 use Doctrine\ORM\EntityManager;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;

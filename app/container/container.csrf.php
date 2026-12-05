@@ -1,7 +1,7 @@
 <?php
 
 use App\Config\Config;
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 use Psr\Container\ContainerInterface;
 use Slim\Psr7\Factory\ResponseFactory;
 
@@ -10,7 +10,7 @@ use Slim\Psr7\Factory\ResponseFactory;
  * Uses `slim/csrf` library.
  */
 return [
-    Slim\Csrf\Guard::class => static function (ContainerInterface $container): \Slim\Csrf\Guard {
+    Slim\Csrf\Guard::class => static function (ContainerInterface $container): Slim\Csrf\Guard {
 
         // Get session
         $session = $container->get(Session::class);

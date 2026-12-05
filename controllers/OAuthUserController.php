@@ -14,7 +14,7 @@ use App\FlashMessage;
 use App\Notifications\Notification\NewUserNotification;
 use App\Notifications\NotificationCenter;
 use App\OAuth\OAuthProviderService;
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 use Dflydev\FigCookies\FigResponseCookies;
 use Doctrine\ORM\EntityManager;
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;

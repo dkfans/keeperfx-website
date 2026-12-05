@@ -5,7 +5,7 @@ namespace App\Controller;
 use App\Entity\Mail;
 use App\Enum\MailStatus;
 use App\Mailer;
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 use Doctrine\ORM\EntityManager;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;

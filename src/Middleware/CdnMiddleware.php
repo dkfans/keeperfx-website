@@ -3,7 +3,7 @@
 namespace App\Middleware;
 
 use App\CDN;
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
