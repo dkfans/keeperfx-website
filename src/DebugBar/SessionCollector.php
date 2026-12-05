@@ -2,7 +2,7 @@
 
 namespace App\DebugBar;
 
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 use DebugBar\DataCollector\DataCollector;
 use DebugBar\DataCollector\Renderable;
 use Psr\Container\ContainerInterface;

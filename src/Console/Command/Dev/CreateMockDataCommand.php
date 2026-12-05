@@ -11,7 +11,6 @@ use App\Entity\WorkshopItem;
 use App\Enum\OAuthProviderType;
 use App\Enum\UserRole;
 use App\Enum\WorkshopCategory;
-use App\Workshop\WorkshopCache;
 use Doctrine\ORM\EntityManager;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface as Input;
@@ -75,7 +74,6 @@ class CreateMockDataCommand extends Command
 
     public function __construct(
         private EntityManager $em,
-        private WorkshopCache $workshop_cache,
     ) {
         parent::__construct();
     }
@@ -236,8 +234,8 @@ class CreateMockDataCommand extends Command
         // Save changes to database
         $this->em->flush();
 
-        // Clear the workshop cache so it reflects the new data
-        $this->workshop_cache->clearAllCachedBrowsePageData();
+        // Clear the cache so it reflects the new data
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Success
         $output->writeln('[+] Done!');

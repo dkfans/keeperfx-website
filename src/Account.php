@@ -11,7 +11,7 @@ use App\Entity\UserLog;
 use App\Entity\UserOAuthToken;
 use App\Enum\UserRole;
 use App\Helper\IpHelper;
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 use Dflydev\FigCookies\Modifier\SameSite;
 use Dflydev\FigCookies\SetCookie;
 use Doctrine\ORM\EntityManager;
@@ -158,7 +158,7 @@ class Account
             throw new \Exception('need to be logged in to check if we need email verification');
         }
 
-        $verification = $this->user->getEmailVerification();
+        $verification = $this->em->getRepository(UserEmailVerification::class)->findOneBy(['user' => $this->user]);
 
         return $verification !== null;
     }
@@ -171,7 +171,7 @@ class Account
         }
 
         // Check if there is a verification pending
-        $verification = $this->user->getEmailVerification();
+        $verification = $this->em->getRepository(UserEmailVerification::class)->findOneBy(['user' => $this->user]);
         if (!$verification) {
             return;
         }

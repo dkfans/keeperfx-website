@@ -40,13 +40,12 @@ return [
 
         // Create ORM config
         $orm_config = ORMSetup::createAttributeMetadataConfig(
-            Config::get('doctrine.entity_dirs'),
-            Config::get('doctrine.dev_mode'),
-            Config::get('doctrine.proxy_dir'),
-            new ProxyAdapter($cache, 'doctrine_orm')
+            paths    : Config::get('doctrine.entity_dirs'),
+            isDevMode: Config::get('doctrine.dev_mode'),
         );
 
         // Enable PHP native lazy objects
+        // Handles lazy ghost/proxy objects in C at the engine level without generating any PHP files
         $orm_config->enableNativeLazyObjects(true);
 
         // Set table naming strategy
@@ -54,17 +53,63 @@ return [
             $orm_config->setNamingStrategy(Config::get('doctrine.orm_naming_strategy'));
         }
 
-        // Set proxy class generation mode
-        $orm_config->setAutoGenerateProxyClasses(Config::get('doctrine.proxy_class_generation'));
-
-        // Enable query cache
-        if (Config::get('doctrine.enable_query_cache')) {
-            $orm_config->setQueryCache(new ProxyAdapter($cache, 'doctrine_query_cache'));
+        // Metadata cache
+        if (Config::get('doctrine.metadata_cache.enabled')) {
+            $orm_config->setMetadataCache(new ProxyAdapter(
+                pool           : $cache,
+                namespace      : 'doctrine_metadata',
+                defaultLifetime: Config::get('doctrine.metadata_cache.default_ttl'),
+            ));
         }
 
-        // Enable result cache
-        if (Config::get('doctrine.enable_result_cache')) {
-            $orm_config->setResultCache(new ProxyAdapter($cache, 'doctrine_result_cache'));
+        // Hydration cache
+        if (Config::get('doctrine.hydration_cache.enabled')) {
+            $orm_config->setHydrationCache(new ProxyAdapter(
+                pool           : $cache,
+                namespace      : 'doctrine_hydration',
+                defaultLifetime: Config::get('doctrine.hydration_cache.default_ttl'),
+            ));
+        }
+
+        // Query cache
+        if (Config::get('doctrine.query_cache.enabled')) {
+            $orm_config->setQueryCache(new ProxyAdapter(
+                pool           : $cache,
+                namespace      : 'doctrine_query',
+                defaultLifetime: Config::get('doctrine.query_cache.default_ttl'),
+            ));
+        }
+
+        // Result cache
+        if (Config::get('doctrine.result_cache.enabled')) {
+            $orm_config->setResultCache(new ProxyAdapter(
+                pool           : $cache,
+                namespace      : 'doctrine_result',
+                defaultLifetime: Config::get('doctrine.result_cache.default_ttl'),
+            ));
+        }
+
+        // Second level cache
+        if (Config::get('doctrine.second_level_cache.enabled')) {
+            $orm_config->setSecondLevelCacheEnabled(true);
+
+            $regions_config = new Doctrine\ORM\Cache\RegionsConfiguration(
+                defaultLifetime    : Config::get('doctrine.second_level_cache.default_lifetime'),
+                defaultLockLifetime: Config::get('doctrine.second_level_cache.default_lock_lifetime'),
+            );
+
+            foreach ((Config::get('doctrine.second_level_cache.regions') ?? []) as $region_name => $lifetime) {
+                $regions_config->setLifetime($region_name, $lifetime);
+            }
+
+            $slc_adapter = new ProxyAdapter(
+                pool           : $cache,
+                namespace      : 'doctrine_slc',
+                defaultLifetime: Config::get('doctrine.second_level_cache.default_lifetime'),
+            );
+
+            $cache_factory = new Doctrine\ORM\Cache\DefaultCacheFactory($regions_config, $slc_adapter);
+            $orm_config->getSecondLevelCacheConfiguration()->setCacheFactory($cache_factory);
         }
 
         return $orm_config;
@@ -94,6 +139,7 @@ return [
         // Bypass any caching
         $config->setAutoGenerateProxyClasses(Doctrine\ORM\Proxy\ProxyFactory::AUTOGENERATE_ALWAYS);
         $config->setMetadataCache(new ArrayAdapter());
+        $config->setSecondLevelCacheEnabled(false);
 
         // Create non caching entity manager
         $em = new Doctrine\ORM\EntityManager($conn, $config);

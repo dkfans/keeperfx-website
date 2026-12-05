@@ -7,7 +7,7 @@ use App\BanChecker;
 use App\Entity\User;
 use App\Enum\UserRole;
 use App\FlashMessage;
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 use Dflydev\FigCookies\FigResponseCookies;
 use Doctrine\ORM\EntityManager;
 use Psr\Http\Message\ResponseInterface as Response;

@@ -18,8 +18,8 @@ $em = $container->get(Doctrine\ORM\EntityManager::class);
 /** @var Psr\SimpleCache\CacheInterface $cache */
 $cache = $container->get(Psr\SimpleCache\CacheInterface::class);
 
-/** @var Compwright\PhpSession\Session $session */
-$session = $container->get(Compwright\PhpSession\Session::class);
+/** @var App\Session\Session $session */
+$session = $container->get(App\Session\Session::class);
 
 /** @var App\I18n\Locale $locale */
 $locale = $container->get(App\I18n\Locale::class);

@@ -296,6 +296,9 @@ $app->group('', static function (RouteCollectorProxy $group): void {
 
         // Browse items
         $group->get('/browse', [Workshop\WorkshopBrowseController::class, 'browseIndex']);
+        $group->get('/browse/category/{category}', [Workshop\WorkshopBrowseController::class, 'browseIndex']);
+        $group->get('/browse/user/{user}', [Workshop\WorkshopBrowseController::class, 'browseIndex']);
+        $group->get('/browse/author/{original_author}', [Workshop\WorkshopBrowseController::class, 'browseIndex']);
 
         // User page
         $group->get('/user/{username}', [Workshop\WorkshopUserController::class, 'userIndex']);

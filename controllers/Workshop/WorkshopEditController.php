@@ -86,7 +86,6 @@ class WorkshopEditController
         Account $account,
         EntityManager $em,
         UploadSizeHelper $upload_size_helper,
-        WorkshopCache $workshop_cache,
         int $id,
     ) {
         // Check if workshop item exists
@@ -323,8 +322,8 @@ class WorkshopEditController
         WorkshopHelper::removeThumbnail($em, $workshop_item);
         WorkshopHelper::generateThumbnail($em, $workshop_item);
 
-        // Clear the workshop browse page cache so it reflects the new data
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Clear the cache so it reflects the new data
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Show success and move back to workshop item page
         $flash->success('Your workshop item has been updated.');
@@ -344,7 +343,6 @@ class WorkshopEditController
         Account $account,
         EntityManager $em,
         CsrfGuard $csrf_guard,
-        WorkshopCache $workshop_cache,
         LoggerInterface $logger,
         int $id,
         string $token_name,
@@ -389,8 +387,8 @@ class WorkshopEditController
         $em->remove($workshop_item);
         $em->flush();
 
-        // Clear the workshop browse page cache so it reflects the new data
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Clear the cache so it reflects the new data
+        $em->getConfiguration()->getResultCache()?->clear();
 
         $flash->success("Your workshop item '$item_name' has been removed.");
 

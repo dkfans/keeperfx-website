@@ -2,7 +2,7 @@
 
 namespace App;
 
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 
 class FlashMessage
 {

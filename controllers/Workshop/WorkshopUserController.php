@@ -6,10 +6,10 @@ use App\Account;
 use App\AwardHandler;
 use App\Config\Config;
 use App\Entity\User;
+use App\Entity\UserBio;
 use App\Entity\WorkshopTag;
 use App\Enum\WorkshopCategory;
 use App\FlashMessage;
-use App\Workshop\WorkshopCache;
 use Doctrine\ORM\EntityManager;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -23,7 +23,6 @@ class WorkshopUserController
         Response $response,
         TwigEnvironment $twig,
         EntityManager $em,
-        WorkshopCache $workshop_cache,
         Account $account,
         FlashMessage $flash,
         string $username,
@@ -33,21 +32,6 @@ class WorkshopUserController
         $user = $em->getRepository(User::class)->findOneBy(['username' => $username]);
         if (!$user) {
             throw new HttpNotFoundException($request);
-        }
-
-        // Generate a browse page cache key for this user
-        $user_cache_id = ['_user_page_', $username];
-
-        // Check if this page is already cached
-        $cached_view_data = $workshop_cache->getCachedBrowsePageData($user_cache_id);
-        if ($cached_view_data) {
-            $response->getBody()->write(
-                $twig->render('workshop/user.workshop.html.twig',
-                    \array_merge($cached_view_data, ['user' => $user]) // User needs to be dynamic
-                )
-            );
-
-            return $response;
         }
 
         // Get workshop items
@@ -101,11 +85,9 @@ class WorkshopUserController
             'categories'                    => WorkshopCategory::cases(),
             'categories_without_difficulty' => Config::get('app.workshop.item_categories_without_difficulty'),
             'awards'                        => AwardHandler::getAwardsFromCollection($user->getAwards()),
+            'bio'                           => $em->getRepository(UserBio::class)->findOneBy(['user' => $user]),
             // 'tags'                          => $em->getRepository(WorkshopTag::class)->findBy([], ['name' => 'ASC']),
         ];
-
-        // Cache the view data
-        $workshop_cache->setCachedBrowsePageData($user_cache_id, $view_data);
 
         // // Render view
         $response->getBody()->write(

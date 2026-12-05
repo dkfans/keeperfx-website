@@ -6,6 +6,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Xenokore\Utility\Helper\StringHelper;
 
 #[ORM\Entity]
+#[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
 #[ORM\HasLifecycleCallbacks]
 class UserEmailVerification
 {
@@ -14,7 +15,7 @@ class UserEmailVerification
     #[ORM\GeneratedValue]
     private int $id;
 
-    #[ORM\OneToOne(targetEntity: User::class, inversedBy: 'email_verification')]
+    #[ORM\OneToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private User $user;
 

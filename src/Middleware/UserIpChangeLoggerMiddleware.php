@@ -4,7 +4,7 @@ namespace App\Middleware;
 
 use App\Account;
 use App\FlashMessage;
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;

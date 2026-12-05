@@ -18,7 +18,9 @@ use Psr\Log\LoggerInterface;
  */
 
 // Set app project root
-\define('APP_ROOT', \realpath(__DIR__ . '/../../'));
+if (!\defined('APP_ROOT')) {
+    \define('APP_ROOT', \realpath(__DIR__ . '/../../'));
+}
 
 // Load composer libraries
 require APP_ROOT . '/vendor/autoload.php';

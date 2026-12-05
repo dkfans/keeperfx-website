@@ -2,7 +2,7 @@
 
 namespace App\Twig\Extension;
 
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 
 /**
  * Email Verification Twig Extension.
@@ -36,15 +36,15 @@ class EmailTwigExtension extends \Twig\Extension\AbstractExtension
     {
         // Check if we need to create an ajax request on this page to send an email
         // We do it like this so the user does not need to wait a minute until it is checked in the backend
-        if (isset($this->session->send_email)) {
-            if (\is_int($this->session->send_email)) {
+        if (isset($this->session['send_email'])) {
+            if (\is_int($this->session['send_email'])) {
 
                 // Remember ID to add to the output HTML page
-                $id = $this->session->send_email;
+                $id = $this->session['send_email'];
 
                 // Unset the mail from the session
-                $this->session->send_email = false;
-                unset($this->session->send_email);
+                $this->session['send_email'] = false;
+                unset($this->session['send_email']);
 
                 // Return to user
                 return $id;

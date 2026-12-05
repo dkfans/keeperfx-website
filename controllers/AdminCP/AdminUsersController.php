@@ -13,7 +13,6 @@ use App\FlashMessage;
 use App\Mailer;
 use App\Notifications\Notification\AwardNotification;
 use App\Notifications\NotificationCenter;
-use App\Workshop\WorkshopCache;
 use Doctrine\ORM\EntityManager;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -502,7 +501,6 @@ class AdminUsersController
         EntityManager $em,
         FlashMessage $flash,
         Account $account,
-        WorkshopCache $workshop_cache,
         NotificationCenter $nc,
         int $id,
     ) {
@@ -549,8 +547,8 @@ class AdminUsersController
         $em->persist($award);
         $em->flush();
 
-        // Clear browser cache so award is instantly visible
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Clear cache so award is instantly visible
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Notify the user of the comment that we replied to them
         $nc->sendNotification(
@@ -577,7 +575,6 @@ class AdminUsersController
         EntityManager $em,
         FlashMessage $flash,
         Account $account,
-        WorkshopCache $workshop_cache,
         Guard $csrf_guard,
         int $id,
         int $award_id,
@@ -612,8 +609,8 @@ class AdminUsersController
         $em->remove($award);
         $em->flush();
 
-        // Clear browser cache so award is instantly visible
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Clear cache so award is instantly visible
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Let admin know the award is given
         $flash->success('Award removed!');

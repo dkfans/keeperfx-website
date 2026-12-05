@@ -7,7 +7,7 @@ use App\Entity\User;
 use App\Entity\UserPasswordResetToken;
 use App\FlashMessage;
 use App\Mailer;
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 use Doctrine\ORM\EntityManager;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;

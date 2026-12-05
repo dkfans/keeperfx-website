@@ -5,6 +5,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
+#[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
 #[ORM\HasLifecycleCallbacks]
 class UserBio
 {
@@ -13,7 +14,7 @@ class UserBio
     #[ORM\GeneratedValue]
     private int $id;
 
-    #[ORM\OneToOne(targetEntity: User::class, inversedBy: 'bio')]
+    #[ORM\OneToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private User $user;
 

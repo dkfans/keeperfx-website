@@ -278,6 +278,7 @@
                                         {% if item.thumbnail is not null %}
                                             <img src="/workshop/image/{{ item.id }}/{{ item.thumbnail }}"/>
                                         {% elseif item.images|length > 0 %}
+                                            {# Fallback: check of an image if no thumbnail exists (does an extra SQL query) #}
                                             <img src="/workshop/image/{{ item.id }}/{{ item.images|first.filename }}"/>
                                         {% else %}
                                             <img src="/img/no-image-256.png"/>

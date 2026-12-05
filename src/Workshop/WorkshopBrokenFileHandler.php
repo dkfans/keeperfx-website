@@ -12,7 +12,6 @@ class WorkshopBrokenFileHandler
 {
     public function __construct(
         private EntityManager $em,
-        private WorkshopCache $workshop_cache,
     ) {
     }
 
@@ -66,8 +65,8 @@ class WorkshopBrokenFileHandler
                 $this->em->flush();
             }
 
-            // Clear the workshop browse page cache so it reflects the new data
-            $this->workshop_cache->clearAllCachedBrowsePageData();
+            // Clear the cache so it reflects the new data
+            $em->getConfiguration()->getResultCache()?->clear();
         }
 
     }

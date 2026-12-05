@@ -25,7 +25,6 @@ class WorkshopCommentController
         Response $response,
         FlashMessage $flash,
         Account $account,
-        WorkshopCache $workshop_cache,
         EntityManager $em,
         NotificationCenter $nc,
         int $id,
@@ -73,8 +72,8 @@ class WorkshopCommentController
             );
         }
 
-        // Clear the workshop browse page cache so it reflects the new data
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Clear the cache so it reflects the new data
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Success!
         $flash->success('Your comment has been added!');
@@ -226,7 +225,6 @@ class WorkshopCommentController
         EntityManager $em,
         Account $account,
         NotificationCenter $nc,
-        WorkshopCache $workshop_cache,
         int $item_id,
         int $comment_id,
     ): Response {
@@ -295,8 +293,8 @@ class WorkshopCommentController
         // Save changes to DB
         $em->flush();
 
-        // Clear the workshop browse page cache so it reflects the new data
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Clear the cache so it reflects the new data
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Return success
         $response->getBody()->write(
@@ -313,7 +311,6 @@ class WorkshopCommentController
         Response $response,
         FlashMessage $flash,
         Account $account,
-        WorkshopCache $workshop_cache,
         EntityManager $em,
         NotificationCenter $nc,
         int $item_id,
@@ -387,8 +384,8 @@ class WorkshopCommentController
             );
         }
 
-        // Clear the workshop browse page cache so it reflects the new data
-        $workshop_cache->clearAllCachedBrowsePageData();
+        // Clear the cache so it reflects the new data
+        $em->getConfiguration()->getResultCache()?->clear();
 
         // Success!
         $flash->success('Your reply has been added!');

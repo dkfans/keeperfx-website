@@ -10,7 +10,7 @@ use App\Enum\UserRole;
 use App\FlashMessage;
 use App\Notifications\Notification\NewUserNotification;
 use App\Notifications\NotificationCenter;
-use Compwright\PhpSession\Session;
+use App\Session\Session;
 use Doctrine\ORM\EntityManager;
 use Fgribreau\MailChecker;
 use Psr\Http\Message\ResponseInterface as Response;
