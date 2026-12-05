@@ -32,7 +32,7 @@ return [
     'metadata_cache' => [
 
         // All metadata objects will use this cache when enabled
-        'enabled' => ($_ENV['APP_ENV'] === 'dev') ? false : true,
+        'enabled' => ($_ENV['APP_ENV'] !== 'dev' || $_ENV['APP_DEV_FORCE_CACHING'] == true) ? true : false,
         // The default time-to-live (in seconds) for cache items that do not define their TTL
         // 0 = items to be stored indefinitely
         'default_ttl' => 0, // indefinite
@@ -44,7 +44,8 @@ return [
     'hydration_cache' => [
 
         // All hydration objects will use this cache when enabled
-        'enabled' => ($_ENV['APP_ENV'] === 'dev') ? false : true,
+        'enabled' => ($_ENV['APP_ENV'] !== 'dev' || $_ENV['APP_DEV_FORCE_CACHING'] == true) ? true : false,
+
         // The default time-to-live (in seconds) for cache items that do not define their TTL
         // 0 = items to be stored indefinitely
         'default_ttl' => 0, // indefinite
@@ -56,7 +57,8 @@ return [
     'query_cache' => [
 
         // Only specific chosen queries will use this cache if enabled
-        'enabled' => ($_ENV['APP_ENV'] === 'dev') ? false : true,
+        'enabled' => ($_ENV['APP_ENV'] !== 'dev' || $_ENV['APP_DEV_FORCE_CACHING'] == true) ? true : false,
+
         // The default time-to-live (in seconds) for cache items that do not define their TTL
         // 0 = items to be stored indefinitely
         'default_ttl' => 0, // indefinite
@@ -67,8 +69,7 @@ return [
     'result_cache' => [
 
         // Only specific chosen results will use this cache if enabled
-        // 'enabled' => ($_ENV['APP_ENV'] === 'dev') ? false : true,
-        'enabled' => true,
+        'enabled' => ($_ENV['APP_ENV'] !== 'dev' || $_ENV['APP_DEV_FORCE_CACHING'] == true) ? true : false,
 
         // The default time-to-live (in seconds) for cache items that do not define their TTL
         // 0 = items to be stored indefinitely
@@ -79,8 +80,7 @@ return [
     // Caches entity data and associations across requests
     'second_level_cache' => [
 
-        // 'enabled' => ($_ENV['APP_ENV'] === 'dev') ? false : true,
-        'enabled' => true,
+        'enabled' => ($_ENV['APP_ENV'] !== 'dev' || $_ENV['APP_DEV_FORCE_CACHING'] == true) ? true : false,
 
         'default_lifetime' => 3600, // 1 hour
 
