@@ -24,6 +24,8 @@ return [
             App\Enum\WorkshopCategory::Application,
             App\Enum\WorkshopCategory::Other,
         ],
+
+        'default_browse_amount' => 50, // default = 50
     ],
 
     'disallowed_username_words' => [

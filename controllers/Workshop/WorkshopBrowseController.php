@@ -28,7 +28,7 @@ class WorkshopBrowseController
 
         $q               = $request->getQueryParams();
         $page            = \max(1, \is_numeric($q['page'] ?? null) ? (int) $q['page'] : 1);
-        $limit           = 10; // TODO: 50
+        $limit           = Config::get('app.workshop.default_browse_amount');
         $filters         = [];
         $active_category = null;
         $submitter       = null;
