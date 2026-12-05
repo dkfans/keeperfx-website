@@ -23,7 +23,7 @@ class SessionCollector extends DataCollector implements Renderable
         $cloner = new VarCloner();
         $dumper = new CliDumper();
 
-        foreach ($this->container->get(Session::class)->toArray() as $key => $val) {
+        foreach ($this->container->get(Session::class) as $key => $val) {
             $output = '';
 
             // Dump into an open stream/memory buffer instead of stdout
@@ -36,6 +36,8 @@ class SessionCollector extends DataCollector implements Renderable
             // Fallback or trimmed string representation
             $data[$key] = \trim($output) !== '' ? \trim($output) : $val;
         }
+
+        \ksort($data);
 
         return $data;
     }

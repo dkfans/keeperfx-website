@@ -116,6 +116,9 @@ if ($_ENV['APP_ENV'] === 'dev') {
 
     // Session collector
     $debugbar->addCollector(new App\DebugBar\SessionCollector($container));
+
+    // Session collector
+    $debugbar->addCollector(new App\DebugBar\EnvironmentCollector());
 }
 
 // Add routes
