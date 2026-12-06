@@ -69,7 +69,7 @@
                     </a>
 
                     {# Edited #}
-                    <span class="text-muted workshop-comment-is-edited" {% if comment.createdTimestamp == comment.updatedTimestamp %}style="display:none;"{% endif %}>
+                    <span class="text-muted workshop-comment-is-edited" {% if comment.createdTimestamp.timestamp == comment.updatedTimestamp.timestamp %}style="display:none;"{% endif %}>
                         &bullet; Edited
                     </span>
 
