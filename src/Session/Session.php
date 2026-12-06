@@ -29,9 +29,25 @@ final class Session implements \ArrayAccess, \Countable, \IteratorAggregate
      */
     public function hydrate(?string $id, array $data): void
     {
-        $this->id           = $id;
-        $this->data         = $data;
-        $this->initial_data = $data;
+        $this->id = $id;
+
+        // Mutate `$this->data` key-by-key instead of reassigning it
+        // Preserves any existing array references (used in CSRF library)
+        foreach (\array_keys($this->data) as $key) {
+            if (!\array_key_exists($key, $data)) {
+                if (\is_array($this->data[$key])) {
+                    $this->data[$key] = [];
+                } else {
+                    unset($this->data[$key]);
+                }
+            }
+        }
+
+        foreach ($data as $key => $value) {
+            $this->data[$key] = $value;
+        }
+
+        $this->initial_data = $this->data;
         $this->is_dirty     = false;
         $this->is_destroyed = false;
     }
