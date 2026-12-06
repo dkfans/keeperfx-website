@@ -1,6 +1,7 @@
 <?php
 
 use App\Config\Config;
+use Doctrine\ORM\Events;
 use Doctrine\ORM\ORMSetup;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Container\ContainerInterface;
@@ -123,10 +124,16 @@ return [
         // Handle database read only mode
         if ($_ENV['APP_DB_READ_ONLY_MODE'] ?? false) {
             $event_manager->addEventListener(
-                [Doctrine\ORM\Events::preFlush],
+                [Events::preFlush],
                 new App\Doctrine\ReadOnlyListener()
             );
         }
+
+        // Add collection cache eviction listener
+        $event_manager->addEventListener(
+            [Events::onFlush, Events::postFlush],
+            new App\Doctrine\CollectionCacheEvictListener()
+        );
 
         return new Doctrine\ORM\EntityManager($conn, $config, $event_manager);
     },
