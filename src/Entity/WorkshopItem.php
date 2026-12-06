@@ -77,35 +77,35 @@ class WorkshopItem
     #[ORM\Column(nullable: true)]
     private ?string $thumbnail = null;
 
-    #[ORM\OneToMany(targetEntity: WorkshopFile::class, mappedBy: 'item')]
+    #[ORM\OneToMany(targetEntity: WorkshopFile::class, mappedBy: 'item', cascade: ['remove'])]
     #[ORM\OrderBy(['weight' => 'ASC'])]
     private Collection $files;
 
-    #[ORM\OneToMany(targetEntity: WorkshopImage::class, mappedBy: 'item')]
+    #[ORM\OneToMany(targetEntity: WorkshopImage::class, mappedBy: 'item', cascade: ['remove'])]
     #[ORM\OrderBy(['weight' => 'ASC'])]
     #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $images;
 
-    #[ORM\OneToMany(targetEntity: WorkshopRating::class, mappedBy: 'item')]
+    #[ORM\OneToMany(targetEntity: WorkshopRating::class, mappedBy: 'item', cascade: ['remove'])]
     #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $ratings;
 
     #[ORM\Column(type: 'decimal', precision: 3, scale: 2, nullable: true)]
     private ?float $rating_score = null;
 
-    #[ORM\OneToMany(targetEntity: WorkshopDifficultyRating::class, mappedBy: 'item')]
+    #[ORM\OneToMany(targetEntity: WorkshopDifficultyRating::class, mappedBy: 'item', cascade: ['remove'])]
     #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $difficulty_ratings;
 
     #[ORM\Column(type: 'decimal', precision: 3, scale: 2, nullable: true)]
     private ?float $difficulty_rating_score = null;
 
-    #[ORM\OneToMany(targetEntity: WorkshopComment::class, mappedBy: 'item')]
+    #[ORM\OneToMany(targetEntity: WorkshopComment::class, mappedBy: 'item', cascade: ['remove'])]
     #[ORM\OrderBy(['created_timestamp' => 'DESC'])]
     #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $comments;
 
-    #[ORM\OneToMany(targetEntity: WorkshopBrokenFile::class, mappedBy: 'original_item')]
+    #[ORM\OneToMany(targetEntity: WorkshopBrokenFile::class, mappedBy: 'original_item', cascade: ['remove'])]
     #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $broken_files;
 

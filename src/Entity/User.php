@@ -53,50 +53,50 @@ class User
     #[ORM\Column]
     private \DateTime $created_timestamp;
 
-    #[ORM\OneToMany(targetEntity: NewsArticle::class, mappedBy: 'author')]
+    #[ORM\OneToMany(targetEntity: NewsArticle::class, mappedBy: 'author', cascade: ['remove'])]
     private Collection $news_articles;
 
-    #[ORM\OneToMany(targetEntity: UserOAuthToken::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: UserOAuthToken::class, mappedBy: 'user', cascade: ['remove'])]
     private Collection $connection_tokens;
 
-    #[ORM\OneToMany(targetEntity: UserCookieToken::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: UserCookieToken::class, mappedBy: 'user', cascade: ['remove'])]
     private Collection $cookie_tokens;
 
-    #[ORM\OneToMany(targetEntity: UserPasswordResetToken::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: UserPasswordResetToken::class, mappedBy: 'user', cascade: ['remove'])]
     private Collection $password_reset_tokens;
 
-    #[ORM\OneToMany(targetEntity: UserNotification::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: UserNotification::class, mappedBy: 'user', cascade: ['remove'])]
     private Collection $notifications;
 
-    #[ORM\OneToMany(targetEntity: UserNotificationSetting::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: UserNotificationSetting::class, mappedBy: 'user', cascade: ['remove'])]
     private Collection $notification_settings;
 
-    #[ORM\OneToMany(targetEntity: UserAward::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: UserAward::class, mappedBy: 'user', cascade: ['remove'])]
     #[ORM\OrderBy(['weight' => 'ASC'])]
     #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $awards;
 
-    #[ORM\OneToMany(targetEntity: WorkshopItem::class, mappedBy: 'submitter')]
+    #[ORM\OneToMany(targetEntity: WorkshopItem::class, mappedBy: 'submitter', cascade: ['remove'])]
     #[ORM\Cache(usage: 'NONSTRICT_READ_WRITE')]
     private Collection $workshop_items;
 
-    #[ORM\OneToMany(targetEntity: WorkshopComment::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: WorkshopComment::class, mappedBy: 'user', cascade: ['remove'])]
     private Collection $workshop_comments;
 
-    #[ORM\OneToMany(targetEntity: WorkshopCommentReport::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: WorkshopCommentReport::class, mappedBy: 'user', cascade: ['remove'])]
     private Collection $workshop_comment_reports;
 
-    #[ORM\OneToMany(targetEntity: WorkshopRating::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: WorkshopRating::class, mappedBy: 'user', cascade: ['remove'])]
     private Collection $workshop_ratings;
 
-    #[ORM\OneToMany(targetEntity: WorkshopDifficultyRating::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: WorkshopDifficultyRating::class, mappedBy: 'user', cascade: ['remove'])]
     private Collection $workshop_difficulty_ratings;
 
-    #[ORM\OneToMany(targetEntity: UserIpLog::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: UserIpLog::class, mappedBy: 'user', cascade: ['remove'])]
     #[ORM\OrderBy(['last_seen_timestamp' => 'DESC'])]
     private Collection $ip_logs;
 
-    #[ORM\OneToMany(targetEntity: UserLog::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: UserLog::class, mappedBy: 'user', cascade: ['remove'])]
     #[ORM\OrderBy(['timestamp' => 'DESC'])]
     private Collection $user_logs;
 
