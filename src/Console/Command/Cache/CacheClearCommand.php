@@ -10,7 +10,6 @@ use Symfony\Component\Console\Input\InputInterface as Input;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface as Output;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
-use Xenokore\Utility\Helper\StringHelper;
 
 #[\Symfony\Component\Console\Attribute\AsCommand(name: 'cache:clear', description: 'Clear the app cache and the cache directory')]
 class CacheClearCommand extends Command
@@ -61,62 +60,26 @@ class CacheClearCommand extends Command
             if (Config::get('cache.adapter') === 'redis') {
                 $output->writeln('[>] Adapter: redis');
 
-                // Get the prefix
-                $prefix = Config::get('cache.namespace') ?? Config::get('app.app_name');
+                // Get the prefix and session namespace prefix
+                $prefix         = Config::get('cache.namespace') ?? Config::get('app.app_name');
+                $session_prefix = $prefix . ':session:';
                 $output->writeln("[>] Prefix: $prefix");
 
-                // Use Predis to connect to it as we can loop trough keys with this adapter
-                $predis = new \Predis\Client($_ENV['APP_CACHE_REDIS_DSN']);
+                // Use Predis to connect to it as we can loop through keys with this adapter
+                $predis = new \Predis\Client(
+                    Config::get('cache.adapter_config.redis.dsn') ?? $_ENV['APP_CACHE_REDIS_DSN']
+                );
 
                 $session_kept_count = 0;
 
-                // Loop trough all the keys in the redis cache
+                // Loop through all keys in the Redis cache namespace
                 foreach (new \Predis\Collection\Iterator\Keyspace($predis, $prefix . ':*') as $key) {
-
-                    // Check if length of this key matches that of a session ID
-                    $key_name = \substr($key, \strlen($prefix) + 1);
-                    if (\strlen($key_name) !== Config::get('session.sid_length')) {
-                        $predis->del($key);
+                    if (\str_starts_with($key, $session_prefix)) {
+                        ++$session_kept_count;
                         continue;
                     }
 
-                    // Get the data from the cache
-                    $str = $predis->get($key);
-
-                    // Make sure this isn't a Doctrine or Twig object
-                    if (StringHelper::contains($str, 'Doctrine\\') || StringHelper::contains($str, 'Twig\\')) {
-                        $predis->del($key);
-                        continue;
-                    }
-
-                    // Simple check to make sure this is unserializable
-                    if (StringHelper::contains($str, 'a:') === false) {
-                        $predis->del($key);
-                        continue;
-                    }
-
-                    // Remove some weird bytes from beginning of the data
-                    $split = \explode('a:', $str);
-                    \array_shift($split);
-                    $new_str = 'a:' . \implode('a:', $split);
-
-                    // Unserialize
-                    $arr = @\unserialize($new_str);
-
-                    // Make sure unserialized data is an array
-                    if (!\is_array($arr)) {
-                        $predis->del($key);
-                        continue;
-                    }
-
-                    // Last check to make sure this is a user session
-                    if (empty($arr['uid'])) {
-                        $predis->del($key);
-                        continue;
-                    }
-
-                    // $output->writeln("[>] Session kept: <info>$key_name</info>");
-                    ++$session_kept_count;
+                    $predis->del($key);
                 }
 
                 $output->writeln('[+] <info>CACHE CLEARED</info>');
