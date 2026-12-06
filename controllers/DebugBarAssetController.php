@@ -16,7 +16,7 @@ class DebugBarAssetController
     public function outputAsset(
         Request $request,
         Response $response,
-        $path,
+        string $path,
     ) {
         // Only allowed in dev environment
         if ($_ENV['APP_ENV'] !== 'dev') {
