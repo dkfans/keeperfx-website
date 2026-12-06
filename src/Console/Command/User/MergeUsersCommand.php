@@ -94,7 +94,8 @@ class MergeUsersCommand extends Command
                 $output->writeln("[+] Move <info>{$secondary_user->getEmail()}</info> to <info>{$main_username}</info>");
 
                 // Move possible email verification
-                $email_verification = $this->em->getRepository(UserEmailVerification::class)->findOneBy(['user', $secondary_user]);
+                /** @var ?UserEmailVerification $email_verification */
+                $email_verification = $secondary_user->getEmailVerification();
                 if ($email_verification !== null) {
                     $email_verification->setUser($main_user);
                     $output->writeln('[+] Move email verification token');

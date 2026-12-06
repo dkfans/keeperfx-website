@@ -43,7 +43,6 @@ class AccountController
         $response->getBody()->write(
             $twig->render('cp/account-settings.cp.html.twig', [
                 'user'          => $account->getUser(),
-                'bio'           => $em->getRepository(UserBio::class)->findOneBy(['user' => $account->getUser()]),
                 'website_theme' => [
                     'current' => $theme->getCurrentTheme(),
                     'all'     => $theme->getAllThemes(),
@@ -147,7 +146,7 @@ class AccountController
         $about_me = (string) ($post['about_me'] ?? '');
 
         // Check if user has a bio
-        $bio = $em->getRepository(UserBio::class)->findOneBy(['user' => $account->getUser()]);
+        $bio = $account->getUser()->getBio();
         if (empty($about_me)) {
 
             // Handle removal
@@ -260,7 +259,7 @@ class AccountController
         }
 
         // Get the verification
-        $verification = $em->getRepository(UserEmailVerification::class)->findOneBy(['user' => $account->getUser()]);
+        $verification = $account->getUser()->getEmailVerification();
         if (!$verification) {
 
             // Create new verification
@@ -324,7 +323,7 @@ class AccountController
         }
 
         // Check if this user needed to be verified
-        $verification = $em->getRepository(UserEmailVerification::class)->findOneBy(['user' => $account->getUser()]);
+        $verification = $account->getUser()->getEmailVerification();
         if ($verification) {
             $em->remove($verification);
         }

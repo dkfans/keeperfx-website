@@ -58,7 +58,7 @@ class EmailVerificationController
         }
 
         // Get verification
-        $verification = $em->getRepository(UserEmailVerification::class)->findOneBy(['user' => $user]);
+        $verification = $user->getEmailVerification();
 
         // Verify the token
         if ($verification === null || $verification->getToken() !== $token) {
