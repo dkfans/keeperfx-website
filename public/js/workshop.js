@@ -2,20 +2,30 @@
 // Document ready
 $(function(){
 
-    // Get query params for navigating
-    var queryParams = new URLSearchParams(location.search);
+    let query_params = new URLSearchParams(window.location.search);
 
-    // Handle browse filters and the category menu
-    $('#browse-filters a, #browseMenu a').on('click', function(e){
-        let filterType = $(this).attr('data-browse-filter-type');
+    let navigateWithQueryParams = function() {
+        let query_string = query_params.toString();
+        window.location.href = window.location.pathname + (query_string ? '?' + query_string : '');
+    };
 
-        if(typeof filterType !== 'undefined'){
+    $('#browse-filters a').on('click', function(e) {
+        let filter_type = $(this).attr('data-browse-filter-type');
+        if (typeof filter_type !== 'undefined') {
             e.preventDefault();
-            let filterValue = $(this).attr('data-browse-filter-value');
-            queryParams.set(filterType, filterValue);
-            queryParams.delete('page');
-            window.location.href = '/workshop/browse?' + queryParams.toString();
+            let filter_value = $(this).attr('data-browse-filter-value');
+            filter_value ? query_params.set(filter_type, filter_value) : query_params.delete(filter_type);
+            query_params.delete('page');
+            navigateWithQueryParams();
         }
+    });
+
+    $('#workshop-search-form').on('submit', function(e) {
+        e.preventDefault();
+        let search_val = $('#workshop-search').val();
+        search_val ? query_params.set('search', search_val) : query_params.delete('search');
+        query_params.delete('page');
+        navigateWithQueryParams();
     });
 
     // Show rating overviews
@@ -199,13 +209,6 @@ $(function(){
     // Select submitter radio button when selecting the input
     $('#submitter_username_input').on('focus', function(e){
         $('#submitter_username').prop('checked', true);
-    });
-
-    $('#workshop-search-form').on('submit', function(e){
-        e.preventDefault();
-        queryParams.set('search', $('#workshop-search').val());
-        queryParams.delete('page');
-        window.location.href = '/workshop/browse?' + queryParams.toString();
     });
 
     // Show loading spinners

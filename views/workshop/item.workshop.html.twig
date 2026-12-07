@@ -40,7 +40,7 @@
                     {# User #}
                     {% if item.originalAuthor is not null %}
                         <span>Created by</span>
-                        <a href="/workshop/browse?original_author={{ item.originalAuthor|url_encode }}" class="username-link-org-author" data-instant>{{ item.originalAuthor }}</a>
+                        <a href="/workshop/browse/author/{{ item.originalAuthor|url_encode }}" class="username-link-org-author" data-instant>{{ item.originalAuthor }}</a>
                     {% else %}
                         <span>Submitted by</span>
                         {% include 'workshop/_user_small.widget.html.twig' with {workshop_item: item, includeOriginalAuthor: false} %}
@@ -442,11 +442,7 @@
                     {% if item.submitter is not null and item.originalAuthor is empty and more_items_by_user is not empty %}
                         <h5 style="margin-top: 30px; padding: 5px; border-bottom: 0;">
                             More items by
-                            <a
-                                href="/workshop/user/{{ item.submitter.username|url_encode }}"
-                                class="user-link d-inline-block"
-                                data-instant
-                            >
+                            <a href="/workshop/browse/user/{{ item.submitter.username|url_encode }}" class="user-link d-inline-block" data-instant>
                                 <span class="user-username" {% if item.submitter.role.value == roles.banned %}style="text-decoration: line-through;"{% endif %}>{{ item.submitter.username }}</span>
                             </a>
                         </h5>

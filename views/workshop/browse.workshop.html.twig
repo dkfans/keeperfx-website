@@ -8,13 +8,22 @@
 
 {% block workshop_content %}
 
-{% include 'core/_breadcrumb.html.twig' with {
-    items: [
+    {% set breadcrumb_items = [
         { label: 'Workshop', url: '/workshop' },
         { label: 'Browse', url: '/workshop/browse' },
-    ],
-    add_back_button: false
-} %}
+    ] %}
+    {% if active_category is not null %}
+        {% set breadcrumb_items = breadcrumb_items|merge([{ label: active_category.name|enum_beautify }]) %}
+    {% elseif submitter is not null %}
+        {% set breadcrumb_items = breadcrumb_items|merge([{ label: submitter }]) %}
+    {% elseif original_author is not null %}
+        {% set breadcrumb_items = breadcrumb_items|merge([{ label: original_author }]) %}
+    {% endif %}
+
+    {% include 'core/_breadcrumb.html.twig' with {
+        items: breadcrumb_items,
+        add_back_button: false
+    } %}
 
     <div class="content-box bd-keeper bg-keeper">
         <div class="content-header">
@@ -30,8 +39,8 @@
                             <span class="username-link-org-author">{{ original_author }}</span>
                         {% endif %}
                     {% endif %}
-                    {% if get_query_param('category') and workshop_globals.categories_map[get_query_param('category')] is defined %}
-                        : {{ workshop_globals.categories_map[get_query_param('category')]|enum_beautify }}
+                    {% if active_category is not null %}
+                        : {{ active_category.name|enum_beautify }}
                     {% endif %}
                 </h2>
                 <div>
@@ -50,63 +59,46 @@
                 <div class="me-2">
                     <form id="workshop-search-form">
                         <input
-                        class="form-control form-control-sm {% if get_query_param('search') %}border-primary{% endif %}"
-                        type="text" name="search" id="workshop-search" placeholder="Search" style="font-size: 16px; height: 38px; min-width: 250px" value="{{ get_query_param('search') }}"
-                        data-input-clear-button  data-input-clear-button-submit
+                            class="form-control form-control-sm {% if get_query_param('search') %}border-primary{% endif %}"
+                            type="text"
+                            name="search"
+                            id="workshop-search"
+                            placeholder="Search"
+                            style="font-size: 16px; height: 38px; min-width: 250px"
+                            value="{{ get_query_param('search') }}"
+                            data-input-clear-button
+                            data-input-clear-button-submit
                         />
                     </form>
                 </div>
 
                 {# Order by #}
                 <div class="dropdown me-2">
-                    {% if get_query_param('order_by') and get_query_param('order_by') is string %}
-                        <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                            Order by:
-                            {% if get_query_param('order_by') == 'latest' %}
-                                Latest
-                            {% elseif get_query_param('order_by') == 'oldest' %}
-                                Oldest
-                            {% elseif get_query_param('order_by') == 'highest-rated' %}
-                                Highest Rated
-                            {% elseif get_query_param('order_by') == 'highest-rated-simple' %}
-                                Highest Rated (Simple)
-                            {% elseif get_query_param('order_by') == 'lowest-rated-simple' %}
-                                Lowest Rated (Simple)
-                            {% elseif get_query_param('order_by') == 'most-difficult' %}
-                                Most Difficult
-                            {% elseif get_query_param('order_by') == 'least-difficult' %}
-                                Least Difficult
-                            {% elseif get_query_param('order_by') == 'most-downloaded' %}
-                                Most Downloaded
-                            {% elseif get_query_param('order_by') == 'least-downloaded' %}
-                                Least Downloaded
-                            {% elseif get_query_param('order_by') == 'name' %}
-                                Name
-                            {% elseif get_query_param('order_by') == 'last-updated' %}
-                                Last Updated
-                            {% endif %}
-                        </button>
-                    {% else %}
-                        <button type="button" class="btn btn-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                            Order by: Latest
-                        </button>
-                    {% endif %}
+                    {% set order_labels = {
+                        'latest': 'Latest',
+                        'oldest': 'Oldest',
+                        'name': 'Name',
+                        'highest-rated': 'Highest Rated',
+                        'highest-rated-simple': 'Highest Rated (Simple)',
+                        'lowest-rated-simple': 'Lowest Rated (Simple)',
+                        'most-difficult': 'Most Difficult',
+                        'least-difficult': 'Least Difficult',
+                        'most-downloaded': 'Most Downloaded',
+                        'least-downloaded': 'Least Downloaded',
+                        'last-updated': 'Last Updated',
+                    } %}
+                    {% set current_order = get_query_param('order_by') %}
+                    <button type="button" class="btn {{ current_order in order_labels|keys ? 'btn-primary' : 'btn-dark' }} dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        Order by: {{ order_labels[current_order] ?? 'Latest' }}
+                    </button>
                     <ul class="dropdown-menu dropdown-menu-dark dropdown-keeper">
                         {% if get_query_param('order_by') %}
                             <li><a class="dropdown-item" href="#" data-browse-filter-type="order_by" data-browse-filter-value="">Remove filter</a></li>
                             <li><hr class="dropdown-divider"></li>
                         {% endif %}
-                        <li><a class="dropdown-item" href="#" data-browse-filter-type="order_by" data-browse-filter-value="latest">Latest</a></li>
-                        <li><a class="dropdown-item" href="#" data-browse-filter-type="order_by" data-browse-filter-value="oldest">Oldest</a></li>
-                        <li><a class="dropdown-item" href="#" data-browse-filter-type="order_by" data-browse-filter-value="name">Name</a></li>
-                        <li><a class="dropdown-item" href="#" data-browse-filter-type="order_by" data-browse-filter-value="highest-rated">Highest Rated</a></li>
-                        <li><a class="dropdown-item" href="#" data-browse-filter-type="order_by" data-browse-filter-value="highest-rated-simple">Highest Rated (Simple)</a></li>
-                        <li><a class="dropdown-item" href="#" data-browse-filter-type="order_by" data-browse-filter-value="lowest-rated-simple">Lowest Rated (Simple)</a></li>
-                        <li><a class="dropdown-item" href="#" data-browse-filter-type="order_by" data-browse-filter-value="most-difficult">Most Difficult</a></li>
-                        <li><a class="dropdown-item" href="#" data-browse-filter-type="order_by" data-browse-filter-value="least-difficult">Least Difficult</a></li>
-                        <li><a class="dropdown-item" href="#" data-browse-filter-type="order_by" data-browse-filter-value="most-downloaded">Most Downloaded</a></li>
-                        <li><a class="dropdown-item" href="#" data-browse-filter-type="order_by" data-browse-filter-value="least-downloaded">Least Downloaded</a></li>
-                        <li><a class="dropdown-item" href="#" data-browse-filter-type="order_by" data-browse-filter-value="last-updated">Last Updated</a></li>
+                        {% for slug, name in order_labels %}
+                            <li><a class="dropdown-item" href="#" data-browse-filter-type="order_by" data-browse-filter-value="{{ slug }}">{{ name }}</a></li>
+                        {% endfor %}
                     </ul>
                 </div>
 
@@ -145,11 +137,11 @@
                             <div class="workshop-grid-item-image-container">
                                 <a href="/workshop/item/{{ item.id }}/{{ item.name|slugify }}" data-instant>
                                     {% if item.thumbnail is not null %}
-                                        <img src="/workshop/image/{{ item.id }}/{{ item.thumbnail }}" />
+                                        <img src="/workshop/image/{{ item.id }}/{{ item.thumbnail }}"/>
                                     {% elseif item.images|length > 0 %}
-                                        <img src="/workshop/image/{{ item.id }}/{{ item.images|first.filename }}" />
+                                        <img src="/workshop/image/{{ item.id }}/{{ item.images|first.filename }}"/>
                                     {% else %}
-                                        <img src="/img/no-image-256.png" />
+                                        <img src="/img/no-image-256.png"/>
                                     {% endif %}
                                 </a>
                             </div>
@@ -158,34 +150,37 @@
 
                                 {# Show a notice for broken items #}
                                 {% if item.isLastFileBroken %}
-                                        <ion-icon
-                                            name="alert-circle-outline"
-                                            class="workshop-grid-notice-icon"
-                                            style="color: #f91b1b !important;
-                                            {% if item.minGameBuild is not null and item.minGameBuild == -1 %} right: 34px;{% else %} right:8px;{% endif %}
+                                    <ion-icon
+                                        name="alert-circle-outline"
+                                        class="workshop-grid-notice-icon"
+                                        style="color: #f91b1b !important;
+                                            {% if item.minGameBuild is not null and item.minGameBuild == - 1 %} right: 34px;{% else %} right:8px;{% endif %}
                                             "
-                                            data-bs-toggle="popover" data-bs-placement="top"
-                                            data-bs-content="This workshop item is considered broken by the KeeperFX team."
-                                        ></ion-icon>
+                                        data-bs-toggle="popover"
+                                        data-bs-placement="top"
+                                        data-bs-content="This workshop item is considered broken by the KeeperFX team."
+                                    ></ion-icon>
                                 {% endif %}
 
                                 {# Show a notice for items requiring the latest alpha patch #}
-                                {% if item.minGameBuild is not null and item.minGameBuild == -1 %}
-                                        <ion-icon
-                                            name="alert-circle-outline"
-                                            class="text-warning workshop-grid-notice-icon"
-                                            style="right: 8px;";
-                                            data-bs-toggle="popover" data-bs-placement="top"
-                                            data-bs-content="This workshop item uses unreleased KeeperFX functionality and requires the latest alpha patch to work correctly."
-                                        ></ion-icon>
+                                {% if item.minGameBuild is not null and item.minGameBuild == - 1 %}
+                                    <ion-icon
+                                        name="alert-circle-outline"
+                                        class="text-warning workshop-grid-notice-icon"
+                                        style="right: 8px;";
+                                        data-bs-toggle="popover"
+                                        data-bs-placement="top"
+                                        data-bs-content="This workshop item uses unreleased KeeperFX functionality and requires the latest alpha patch to work correctly."
+                                    ></ion-icon>
                                 {% endif %}
 
                                 {# Title #}
-                                <div class="workshop-grid-item-title"
+                                <div
+                                    class="workshop-grid-item-title"
                                     {# Optionally add some padding to the right to make place for the notice icons #}
-                                    {% if item.minGameBuild is not null and item.minGameBuild == -1 and not item.isLastFileBroken %}style="padding-right: 10px;"{% endif %}
-                                    {% if (item.minGameBuild is null or item.minGameBuild != -1) and item.isLastFileBroken %}style="padding-right: 10px;"{% endif %}
-                                    {% if item.minGameBuild is not null and item.minGameBuild == -1 and item.isLastFileBroken %}style="padding-right: 20px;"{% endif %}
+                                    {% if item.minGameBuild is not null and item.minGameBuild == - 1 and not item.isLastFileBroken %}style="padding-right: 10px;"{% endif %}
+                                    {% if (item.minGameBuild is null or item.minGameBuild != - 1) and item.isLastFileBroken %}style="padding-right: 10px;"{% endif %}
+                                    {% if item.minGameBuild is not null and item.minGameBuild == - 1 and item.isLastFileBroken %}style="padding-right: 20px;"{% endif %}
                                 >
                                     <a href="/workshop/item/{{ item.id }}/{{ item.name|slugify }}" title="{{ item.name }}" data-instant>
                                         {{ item.name }}
