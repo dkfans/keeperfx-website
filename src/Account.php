@@ -158,7 +158,7 @@ class Account
             throw new \Exception('need to be logged in to check if we need email verification');
         }
 
-        $verification = $this->user->getEmailVerification();
+        $verification = $this->em->getRepository(UserEmailVerification::class)->findOneBy(['user' => $this->user]);
 
         return $verification !== null;
     }
@@ -171,7 +171,7 @@ class Account
         }
 
         // Check if there is a verification pending
-        $verification = $this->user->getEmailVerification();
+        $verification = $this->em->getRepository(UserEmailVerification::class)->findOneBy(['user' => $this->user]);
         if (!$verification) {
             return;
         }

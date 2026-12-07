@@ -41,14 +41,8 @@ class User
     #[ORM\Column(nullable: true)]
     private ?string $country = null;
 
-    #[ORM\OneToOne(targetEntity: UserBio::class, mappedBy: 'user')]
-    private ?UserBio $bio = null;
-
     #[ORM\Column(nullable: true)]
     private ?string $cdn = null;
-
-    #[ORM\OneToOne(targetEntity: UserEmailVerification::class, mappedBy: 'user')]
-    private ?UserEmailVerification $email_verification = null;
 
     #[ORM\Column]
     private string $theme = 'default';
@@ -230,10 +224,6 @@ class User
     public function setEmailVerified(bool $email_verified): self
     {
         $this->email_verified = $email_verified;
-
-        if ($email_verified == false) {
-            $this->setEmailVerification(null);
-        }
 
         return $this;
     }
@@ -425,47 +415,11 @@ class User
     }
 
     /**
-     * Get the value of bio.
-     */
-    public function getBio(): ?UserBio
-    {
-        return $this->bio;
-    }
-
-    /**
-     * Set the value of bio.
-     */
-    public function setBio(?UserBio $bio): self
-    {
-        $this->bio = $bio;
-
-        return $this;
-    }
-
-    /**
      * Get the value of password_reset_tokens.
      */
     public function getPasswordResetTokens(): Collection
     {
         return $this->password_reset_tokens;
-    }
-
-    /**
-     * Get the value of email_verification.
-     */
-    public function getEmailVerification(): ?UserEmailVerification
-    {
-        return $this->email_verification;
-    }
-
-    /**
-     * Set the value of email_verification.
-     */
-    public function setEmailVerification(?UserEmailVerification $email_verification): self
-    {
-        $this->email_verification = $email_verification;
-
-        return $this;
     }
 
     /**

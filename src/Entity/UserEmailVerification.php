@@ -15,7 +15,7 @@ class UserEmailVerification
     #[ORM\GeneratedValue]
     private int $id;
 
-    #[ORM\OneToOne(targetEntity: User::class, inversedBy: 'email_verification')]
+    #[ORM\OneToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private User $user;
 
