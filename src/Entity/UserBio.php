@@ -19,7 +19,7 @@ class UserBio
     private User $user;
 
     #[ORM\Column(type: 'text')]
-    private string $bio;
+    private string $content;
 
     #[ORM\Column]
     private \DateTime $updated_timestamp;
@@ -63,19 +63,19 @@ class UserBio
     }
 
     /**
-     * Get the value of bio.
+     * Get the value of content.
      */
-    public function getBio(): string
+    public function getContent(): string
     {
-        return $this->bio;
+        return $this->content;
     }
 
     /**
-     * Set the value of bio.
+     * Set the value of content.
      */
-    public function setBio(string $bio): self
+    public function setContent(string $content): self
     {
-        $this->bio = $bio;
+        $this->content = $content;
 
         return $this;
     }

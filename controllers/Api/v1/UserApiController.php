@@ -3,6 +3,7 @@
 namespace App\Controller\Api\v1;
 
 use App\Entity\User;
+use App\Entity\UserBio;
 use App\Entity\UserOAuthToken;
 use App\Enum\OAuthProviderType;
 use Doctrine\ORM\EntityManager;
@@ -41,7 +42,7 @@ class UserApiController
                         'user'    => [
                             'username'                => $user->getUsername(),
                             'avatar'                  => $user->getAvatar(),
-                            'bio'                     => $user->getBio()?->getBio(),
+                            'bio'                     => $em->getRepository(UserBio::class)->findOneBy(['user' => $user])?->getContent(),
                             'item_count'              => $user->getWorkshopItems()->count(),
                             'rating_count'            => $user->getWorkshopRatings()->count(),
                             'difficulty_rating_count' => $user->getWorkshopDifficultyRatings()->count(),

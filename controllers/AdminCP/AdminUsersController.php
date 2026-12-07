@@ -157,6 +157,7 @@ class AdminUsersController
                 'user'       => $user,
                 'awards'     => AwardHandler::getAwardsFromCollection($user->getAwards()),
                 'all_awards' => Config::get('awards.awards'),
+                'bio'        => $em->getRepository(UserBio::class)->findOneBy(['user' => $user]),
             ])
         );
 
@@ -299,7 +300,7 @@ class AdminUsersController
         $about_me = (string) ($post['about_me'] ?? '');
 
         // Check if user has a bio
-        $bio = $user->getBio();
+        $bio = $em->getRepository(UserBio::class)->findOneBy(['user' => $user]);
         if (empty($about_me)) {
 
             // Handle removal
@@ -311,10 +312,10 @@ class AdminUsersController
 
             // Handle update/creation
             if ($bio) {
-                $bio->setBio($about_me);
+                $bio->setContent($about_me);
             } else {
                 $new_bio = new UserBio();
-                $new_bio->setBio($about_me);
+                $new_bio->setContent($about_me);
                 $new_bio->setUser($user);
                 $em->persist($new_bio);
             }

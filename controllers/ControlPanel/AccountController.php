@@ -159,10 +159,10 @@ class AccountController
 
             // Handle update/creation
             if ($bio) {
-                $bio->setBio($about_me);
+                $bio->setContent($about_me);
             } else {
                 $new_bio = new UserBio();
-                $new_bio->setBio($about_me);
+                $new_bio->setContent($about_me);
                 $new_bio->setUser($account->getUser());
                 $em->persist($new_bio);
             }

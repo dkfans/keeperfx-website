@@ -4,6 +4,7 @@ namespace App\Console\Command\User;
 
 use App\Config\Config;
 use App\Entity\User;
+use App\Entity\UserBio;
 use App\Entity\UserCookieToken;
 use App\Entity\UserEmailVerification;
 use App\Entity\UserIpLog;
@@ -142,16 +143,19 @@ class MergeUsersCommand extends Command
         }
 
         // Move bio
-        if (!empty($secondary_user->getBio()?->getBio()) && empty($main_user->getBio()?->getBio())) {
+        if (
+            !empty($this->em->getRepository(UserBio::class)->findOneBy(['user' => $secondary_user])?->getContent())
+            && empty($this->em->getRepository(UserBio::class)->findOneBy(['user' => $main_user])?->getContent())
+        ) {
 
             // Remove main user bio entity if it exists
             // This will only be true when the bio is an empty string
-            if ($main_user->getBio()) {
-                $this->em->remove($main_user->getBio());
+            if ($this->em->getRepository(UserBio::class)->findOneBy(['user' => $main_user])) {
+                $this->em->remove($this->em->getRepository(UserBio::class)->findOneBy(['user' => $main_user]));
             }
 
             // Move bio over
-            $secondary_user->getBio()->setUser($main_user);
+            $this->em->getRepository(UserBio::class)->findOneBy(['user' => $secondary_user])->setUser($main_user);
             $output->writeln('[+] Update <info>bio</info>');
         }
 

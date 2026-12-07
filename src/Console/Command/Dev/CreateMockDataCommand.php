@@ -97,7 +97,7 @@ class CreateMockDataCommand extends Command
             $admin_user->setRole(UserRole::Admin);
 
             $admin_bio = new UserBio();
-            $admin_bio->setBio($faker->realText());
+            $admin_bio->setContent($faker->realText());
             $admin_bio->setUser($admin_user);
 
             $this->em->persist($admin_user);
@@ -130,7 +130,7 @@ class CreateMockDataCommand extends Command
             if ($i % \random_int(3, 5) !== 0) {
                 $bio = new UserBio();
                 $bio->setUser($user);
-                $bio->setBio($faker->realText());
+                $bio->setContent($faker->realText());
                 $this->em->persist($bio);
             }
 

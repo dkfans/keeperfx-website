@@ -135,8 +135,8 @@
                     {# About Me #}
                     <div class="workshop-info-box p-2 workshop-info-about-me">
                         <h4 class="m-3">About Me</h4>
-                        {% if bio is not null and bio.bio is not empty %}
-                            {{ bio.bio|markdown_to_html }}
+                        {% if bio is not null and bio.content is not empty %}
+                            {{ bio.content|markdown_to_html }}
                         {% else %}
                             <p><i class="text-muted">I have not written anything here yet.</i></p>
                         {% endif %}
