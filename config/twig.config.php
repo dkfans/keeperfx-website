@@ -17,7 +17,7 @@ return [
     'options' => [
         'debug'            => $_ENV['APP_ENV'] === 'dev',
         'charset'          => 'utf-8',
-        'cache'            => Config::get('cache.file_storage_dir') . '/twig',
+        'cache'            => ($_ENV['APP_ENV'] === 'dev') ? false : Config::get('cache.file_storage_dir') . '/twig',
         'auto_reload'      => $_ENV['APP_ENV'] === 'dev',
         'strict_variables' => true,
         'autoescape'       => 'html',
