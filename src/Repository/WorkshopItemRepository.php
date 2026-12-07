@@ -81,10 +81,24 @@ class WorkshopItemRepository extends EntityRepository
         $z2 = $z * $z;
 
         $qb->leftJoin('item.ratings', 'r')
-           ->groupBy('item.id')
-           ->orderBy(
-               "(((AVG(r.score) / 5) + ($z2 / (2 * COUNT(r.id))) - $z * SQRT(((AVG(r.score) / 5) * (1 - (AVG(r.score) / 5)) + ($z2 / (4 * COUNT(r.id) * COUNT(r.id)))) / COUNT(r.id))) / (1 + ($z2 / COUNT(r.id)))) * 5",
-               'DESC'
-           );
+            ->groupBy('item.id')
+            ->addGroupBy('submitter.id')
+            ->addSelect(
+                "COALESCE(
+                    (
+                        (
+                            (AVG(r.score) / 5) + ($z2 / NULLIF(2 * COUNT(r.id), 0))
+                            - $z * SQRT(
+                                (
+                                    (AVG(r.score) / 5) * (1 - (AVG(r.score) / 5))
+                                    + ($z2 / NULLIF(4 * COUNT(r.id) * COUNT(r.id), 0))
+                                ) / NULLIF(COUNT(r.id), 0)
+                            )
+                        ) / (1 + ($z2 / NULLIF(COUNT(r.id), 0)))
+                    ) * 5,
+                    0
+                ) AS HIDDEN wilson_score"
+            )
+            ->orderBy('wilson_score', 'DESC');
     }
 }
