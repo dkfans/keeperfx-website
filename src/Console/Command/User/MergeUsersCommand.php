@@ -373,7 +373,7 @@ class MergeUsersCommand extends Command
         }
 
         // Clear the cache
-        $em->getConfiguration()->getResultCache()?->clear();
+        $this->em->getConfiguration()->getResultCache()?->clear();
 
         // Success
         return Command::SUCCESS;
