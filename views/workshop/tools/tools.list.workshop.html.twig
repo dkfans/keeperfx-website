@@ -10,13 +10,13 @@
 
 {% block workshop_content %}
 
-{% include 'core/_breadcrumb.html.twig' with {
-    items: [
-        { label: 'Workshop', url: '/workshop' },
-        { label: 'Tools', url: '/workshop/tools' },
-    ],
-    add_back_button: false
-} %}
+    {% include 'core/_breadcrumb.html.twig' with {
+        items: [
+            { label: 'Workshop', url: '/workshop' },
+            { label: 'Tools', url: '/workshop/tools' },
+        ],
+        add_back_button: false
+    } %}
 
     <div class="content-box bd-keeper bg-keeper">
         <div class="content-header">
@@ -46,20 +46,22 @@
 
                         <div class="mt-0 mb-3">
                             {% if tool.user is defined and tool.user is not null %}
-                            <a
-                            href="/workshop/user/{{ tool.user.username|url_encode }}"
-                            {# href="/workshop/browse?user={{ tool.user.username }}" #}
-                            {# title="Browse {{ tool.user.username }}'s Workshop Items" #}
-                            class="user-link d-inline-block" data-instant>
-                                {% if tool.user.avatarSmall %}
-                                    <img src="/avatar/{{ tool.user.avatarSmall }}" class="user-avatar" />
-                                {% elseif tool.user.avatar %}
-                                    <img src="/avatar/{{ tool.user.avatar }}" class="user-avatar" />
-                                {% else %}
-                                    <img src="/avatar-generate/32/{{ tool.user.username|url_encode }}.png" class="user-avatar" />
-                                {% endif %}
-                                <span class="user-username">{{ tool.user.username }}</span>
-                            </a>
+                                <a
+                                    href="/workshop/user/{{ tool.user.username|url_encode }}"
+                                    {# href="/workshop/browse/user/{{ tool.user.username }}" #}
+                                    {# title="Browse {{ tool.user.username }}'s Workshop Items" #}
+                                    class="user-link d-inline-block"
+                                    data-instant
+                                >
+                                    {% if tool.user.avatarSmall %}
+                                        <img src="/avatar/{{ tool.user.avatarSmall }}" class="user-avatar"/>
+                                    {% elseif tool.user.avatar %}
+                                        <img src="/avatar/{{ tool.user.avatar }}" class="user-avatar"/>
+                                    {% else %}
+                                        <img src="/avatar-generate/32/{{ tool.user.username|url_encode }}.png" class="user-avatar"/>
+                                    {% endif %}
+                                    <span class="user-username">{{ tool.user.username }}</span>
+                                </a>
                             {% endif %}
                         </div>
 
@@ -74,4 +76,4 @@
         </div>
     </div>
 
-    {% endblock %}
+{% endblock %}
