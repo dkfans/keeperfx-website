@@ -27,7 +27,7 @@
                 </p>
             {% else %}
 
-                <input class="form-control form-form-control-sm" id="search" placeholder="Search" style="margin-bottom: 15px;" />
+                <input class="form-control form-form-control-sm" id="search" placeholder="Search" style="margin-bottom: 15px;"/>
 
                 {% for item in workshop_items %}
 
@@ -37,11 +37,11 @@
                         <div class="workshop-grid-item-image-container">
                             <a href="/workshop/item/{{ item.id }}/{{ item.name|slugify }}" data-instant>
                                 {% if item.thumbnail is not null %}
-                                    <img src="/workshop/image/{{ item.id }}/{{ item.thumbnail }}" />
+                                    <img src="/workshop/image/{{ item.id }}/{{ item.thumbnail }}"/>
                                 {% elseif item.images|length > 0 %}
-                                    <img src="/workshop/image/{{ item.id }}/{{ item.images|first.filename }}" />
+                                    <img src="/workshop/image/{{ item.id }}/{{ item.images|first.filename }}"/>
                                 {% else %}
-                                    <img src="/img/no-image-256.png" />
+                                    <img src="/img/no-image-256.png"/>
                                 {% endif %}
                             </a>
                         </div>
@@ -58,20 +58,40 @@
                                 </div>
 
                                 {# Notices #}
-                                <div  style="display: flex; align-items: center; gap: 5px;">
+                                <div style="display: flex; align-items: center; gap: 5px;">
 
                                     {# Show a notice for broken items #}
                                     {% if item.isLastFileBroken %}
-                                        <span class="badge bg-danger text-white"  data-bs-toggle="popover" data-bs-placement="top"
-                                                data-bs-content="This workshop item is considered broken by the KeeperFX team.">
+                                        <span
+                                            class="badge bg-danger text-white"
+                                            data-bs-toggle="popover"
+                                            data-bs-placement="top"
+                                            data-bs-content="This workshop item is considered broken by the KeeperFX team."
+                                        >
                                             Broken
                                         </span>
                                     {% endif %}
 
+                                    {# Show a notice for unpublished items #}
+                                    {% if item.isPublished == false %}
+                                        <span
+                                            class="badge bg-warning text-black"
+                                            data-bs-toggle="popover"
+                                            data-bs-placement="top"
+                                            data-bs-content="This workshop item is considered broken by the KeeperFX team."
+                                        >
+                                            Not Published
+                                        </span>
+                                    {% endif %}
+
                                     {# Show a notice for items requiring the latest alpha patch #}
-                                    {% if item.minGameBuild is not null and item.minGameBuild == -1 %}
-                                        <span class="badge bg-warning text-black"  data-bs-toggle="popover" data-bs-placement="top"
-                                                data-bs-content="This workshop item uses unreleased KeeperFX functionality and requires the latest alpha patch to work correctly.">
+                                    {% if item.minGameBuild is not null and item.minGameBuild == - 1 %}
+                                        <span
+                                            class="badge bg-warning text-black"
+                                            data-bs-toggle="popover"
+                                            data-bs-placement="top"
+                                            data-bs-content="This workshop item uses unreleased KeeperFX functionality and requires the latest alpha patch to work correctly."
+                                        >
                                             Alpha patch
                                         </span>
                                     {% endif %}
@@ -112,7 +132,7 @@
                                     {% endif %}
 
                                     {% if item.ratingScore is not null and item.difficultyRatingEnabled and item.difficultyRatingScore is not null and item.category not in workshop_globals.categories_without_difficulty %}
-                                        <br />
+                                        <br/>
                                     {% endif %}
 
                                     {# Difficulty Rating #}
@@ -139,40 +159,42 @@
 {% block body_javascript %}
 
     <script>
-        $(function(){
-
+        $(function () {
             // Handle search
-            var items   = $('#items').find('.workshop-grid-item');
-            $('#search').on('keyup', $.debounce(250, function(e){
+            var items = $("#items").find(".workshop-grid-item");
+            $("#search").on(
+                "keyup",
+                $.debounce(250, function (e) {
+                    // Get search string
+                    var string = $(this).val().toLowerCase();
 
-                // Get search string
-                var string = $(this).val().toLowerCase();
-
-                // Handle clearing of search
-                if(string == ""){
-                    $(items).show();
-                    $(items).unmark();
-                    return;
-                }
-
-                // Loop trough all items
-                $.each(items, function(i, el){
-
-                    let content = $(el).find('.workshop-grid-item-title').text().toLowerCase();
-
-                    // Show or hide the item
-                    if(!content.includes(string)){
-                        $(el).hide();
-                    } else {
-                        $(el).show();
+                    // Handle clearing of search
+                    if (string == "") {
+                        $(items).show();
+                        $(items).unmark();
+                        return;
                     }
-                });
 
-                // Mark the keyword
-                $(items).unmark();
-                $(items).mark(string);
-            }));
+                    // Loop trough all items
+                    $.each(items, function (i, el) {
+                        let content = $(el)
+                            .find(".workshop-grid-item-title")
+                            .text()
+                            .toLowerCase();
 
+                        // Show or hide the item
+                        if (!content.includes(string)) {
+                            $(el).hide();
+                        } else {
+                            $(el).show();
+                        }
+                    });
+
+                    // Mark the keyword
+                    $(items).unmark();
+                    $(items).mark(string);
+                }),
+            );
         });
     </script>
 {% endblock %}

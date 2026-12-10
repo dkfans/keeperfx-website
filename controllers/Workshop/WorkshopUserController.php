@@ -7,6 +7,7 @@ use App\AwardHandler;
 use App\Config\Config;
 use App\Entity\User;
 use App\Entity\UserBio;
+use App\Entity\WorkshopItem;
 use App\Entity\WorkshopTag;
 use App\Enum\WorkshopCategory;
 use App\FlashMessage;
@@ -34,66 +35,20 @@ class WorkshopUserController
             throw new HttpNotFoundException($request);
         }
 
-        // Get workshop items
-        $workshop_items = $user->getWorkshopItems();
-
-        // Serialize workshop items
-        $workshop_items_serialized = [];
-        foreach ($workshop_items as $workshop_item) {
-
-            // Ignore non published ones
-            if ($workshop_item->isPublished() === false) {
-                continue;
-            }
-
-            // Serialize
-            $workshop_items_serialized[] = [
-                'id'        => $workshop_item->getId(),
-                'name'      => $workshop_item->getName(),
-                'submitter' => $workshop_item->getSubmitter() === null ? null : [
-                    'id'            => $workshop_item->getSubmitter()->getId(),
-                    'username'      => $workshop_item->getSubmitter()->getUsername(),
-                    'avatar'        => $workshop_item->getSubmitter()->getAvatar(),
-                    'avatarSmall'   => $workshop_item->getSubmitter()->getAvatarSmall(),
-                    'role'          => $workshop_item->getSubmitter()->getRole(),
-                    'moderatorNote' => $workshop_item->getSubmitter()->getModeratorNote(),
-                ],
-                'category'                => $workshop_item->getCategory(),
-                'createdTimestamp'        => $workshop_item->getCreatedTimestamp(),
-                'updatedTimestamp'        => $workshop_item->getUpdatedTimestamp(),
-                'difficultyRatingEnabled' => $workshop_item->isDifficultyRatingEnabled(),
-                'downloadCount'           => $workshop_item->getDownloadCount(),
-                'originalAuthor'          => $workshop_item->getOriginalAuthor(),
-                'originalCreationDate'    => $workshop_item->getOriginalCreationDate(),
-                'thumbnail'               => $workshop_item->getThumbnail(),
-                'images'                  => \count($workshop_item->getImages()) === 0 ? [] : [
-                    0 => [
-                        'filename' => $workshop_item->getImages()->first()->getFilename(),
-                    ],
-                ],
-                'ratingScore'           => $workshop_item->getRatingScore(),
-                'difficultyRatingScore' => $workshop_item->getDifficultyRatingScore(),
-                'comment_count'         => \count($workshop_item->getComments()),
-                'minGameBuild'          => $workshop_item->getMinGameBuild(),
-                'isLastFileBroken'      => $workshop_item->isLastFileBroken(),
-            ];
-        }
-
-        // View data for the Twig template
-        $view_data = [
-            'workshop_items'                => $workshop_items_serialized,
-            'categories'                    => WorkshopCategory::cases(),
-            'categories_without_difficulty' => Config::get('app.workshop.item_categories_without_difficulty'),
-            'awards'                        => AwardHandler::getAwardsFromCollection($user->getAwards()),
-            'bio'                           => $em->getRepository(UserBio::class)->findOneBy(['user' => $user]),
-            // 'tags'                          => $em->getRepository(WorkshopTag::class)->findBy([], ['name' => 'ASC']),
-        ];
-
-        // // Render view
         $response->getBody()->write(
-            $twig->render('workshop/user.workshop.html.twig',
-                \array_merge($view_data, ['user' => $user]) // User needs to be dynamic
-            )
+            $twig->render('workshop/user.workshop.html.twig', [
+                'user'           => $user,
+                'workshop_items' => $em->getRepository(WorkshopItem::class)->findBy([
+                    'submitter'           => $user,
+                    'is_last_file_broken' => false,
+                    'is_published'        => true,
+                ]),
+                'categories'                    => WorkshopCategory::cases(),
+                'categories_without_difficulty' => Config::get('app.workshop.item_categories_without_difficulty'),
+                'awards'                        => AwardHandler::getAwardsFromCollection($user->getAwards()),
+                'bio'                           => $em->getRepository(UserBio::class)->findOneBy(['user' => $user]),
+                // 'tags'                          => $em->getRepository(WorkshopTag::class)->findBy([], ['name' => 'ASC']),
+            ])
         );
 
         return $response;

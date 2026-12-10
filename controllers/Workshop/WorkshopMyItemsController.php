@@ -20,13 +20,10 @@ class WorkshopMyItemsController
         FlashMessage $flash,
         Account $account,
     ): Response {
-        // Get users workshop items
-        $items = $em->getRepository(WorkshopItem::class)->findBy(['submitter' => $account->getUser()]);
 
-        // Return
         $response->getBody()->write(
             $twig->render('workshop/my-items.html.twig', [
-                'workshop_items' => $items,
+                'workshop_items' => $em->getRepository(WorkshopItem::class)->findBy(['submitter' => $account->getUser()]),
             ])
         );
 
