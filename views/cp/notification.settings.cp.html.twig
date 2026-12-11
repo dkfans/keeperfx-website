@@ -4,80 +4,95 @@
 
 {% block page %}
 
-{% include 'core/_breadcrumb.html.twig' with {
-    items: [
-        { label: 'Control Panel', url: '/account' },
-        { label: 'Notification Settings' }
-    ],
-    add_back_button: false
-} %}
+    {% include 'core/_breadcrumb.html.twig' with {
+        items: [
+            { label: 'Control Panel', url: '/account' },
+            { label: 'Notification Settings' }
+        ],
+        add_back_button: false
+    } %}
 
-<div class="content-box bg-keeper bd-keeper">
-    <div class="content-header">
-        <h2>Notification Settings</h2>
-    </div>
-    <div class="content-body">
+    <div class="content-box bg-keeper bd-keeper">
+        <div class="content-header">
+            <h2>Notification Settings</h2>
+        </div>
+        <div class="content-body">
 
-        {% if account.email is null %}
-            <div class="alert bg-info">
-                Email notifications are disabled because you do not have an email address linked to your account.
-            </div>
-        {% endif %}
+            {% if account.email is null %}
+                <div class="alert bg-info">
+                    Email notifications are disabled because you do not have an email address linked to your account.
+                </div>
+            {% endif %}
 
-        <form action="/account/notifications/settings" method="POST">
+            <form action="/account/notifications/settings" method="POST">
 
-            <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}" />
-            <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}" />
+                <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}"/>
+                <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}"/>
 
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th></th>
-                        <th>Website</th>
-                        <th {% if account.email is null %}class="text-muted"{% endif %}>Email</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for setting in settings %}
+                <table class="table">
+                    <thead>
                         <tr>
-                            <td>
-                                {{ setting.title }}
-                                {% if setting.role.value == roles.moderator %}
-                                    <span class="badge bg-dark">MODERATOR</span>
-                                {% endif %}
-                                {% if setting.role.value == roles.developer %}
-                                    <span class="badge bg-dark">DEVELOPER</span>
-                                {% endif %}
-                                {% if setting.role.value == roles.admin %}
-                                    <span class="badge bg-dark">ADMIN</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                <input type="checkbox" name="settings[{{ setting.class_name }}][website]" {% if setting.website %}checked=checked{% endif %} value="1" />
-                            </td>
-                            <td>
-                                <input
-                                    type="checkbox"
-                                    {% if account.email is not null and account.is_email_verified %}
-                                        name="settings[{{ setting.class_name }}][email]"
-                                        {% if setting.email %}checked=checked{% endif %}
-                                    {% else %}
-                                        disabled=disabled
-                                    {% endif %}
-                                    value="1"
-                                />
-                            </td>
+                            <th>Notification Type</th>
+                            <th>Website</th>
+                            <th {% if account.email is null %}class="text-muted"{% endif %}>Email</th>
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {% for setting in settings %}
+                            <tr>
+                                <td>
+                                    {{ setting.title }}
+                                    {% if setting.role.value == roles.moderator %}
+                                        <span class="badge bg-dark">MODERATOR</span>
+                                    {% endif %}
+                                    {% if setting.role.value == roles.developer %}
+                                        <span class="badge bg-dark">DEVELOPER</span>
+                                    {% endif %}
+                                    {% if setting.role.value == roles.admin %}
+                                        <span class="badge bg-dark">ADMIN</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="form-check">
+                                        <input
+                                            type="checkbox"
+                                            class="form-check-input"
+                                            name="settings[{{ setting.class_name }}][website]"
+                                            {% if setting.website %}
+                                            checked=checked
+                                            {% endif %}
+                                            value="1"
+                                        />
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="form-check">
+                                        <input
+                                            type="checkbox"
+                                            class="form-check-input"
+                                            {% if account.email is not null and account.is_email_verified %}
+                                            name="settings[{{ setting.class_name }}][email]"
+                                            {% if setting.email %}
+                                            checked=checked
+                                            {% endif %}
+                                            {% else %}
+                                            disabled=disabled
+                                            {% endif %}
+                                            value="1"
+                                        />
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
 
-            <div class="form-group">
-                <button type="submit" class="btn  btn-medieval">Save</button>
-            </div>
+                <div class="form-group">
+                    <button type="submit" class="btn  btn-medieval">Save</button>
+                </div>
 
-        </form>
+            </form>
+        </div>
     </div>
-</div>
 
 {% endblock %}
