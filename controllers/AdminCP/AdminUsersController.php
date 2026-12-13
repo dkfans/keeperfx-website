@@ -246,6 +246,7 @@ class AdminUsersController
                     'user'       => $user,
                     'awards'     => AwardHandler::getAwardsFromCollection($user->getAwards()),
                     'all_awards' => Config::get('awards.awards'),
+                    'bio'        => $em->getRepository(UserBio::class)->findOneBy(['user' => $user]),
                 ])
             );
 
@@ -272,6 +273,7 @@ class AdminUsersController
                 'user'       => $user,
                 'awards'     => AwardHandler::getAwardsFromCollection($user->getAwards()),
                 'all_awards' => Config::get('awards.awards'),
+                'bio'        => $em->getRepository(UserBio::class)->findOneBy(['user' => $user]),
             ])
         );
 
