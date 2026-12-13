@@ -19,7 +19,8 @@ use Xenokore\Utility\Helper\StringHelper;
 
 class Account
 {
-    private ?User $user = null;
+    private ?User $user        = null;
+    private ?int $resolved_uid = null;
 
     public function __construct(
         private Session $session,
@@ -29,46 +30,68 @@ class Account
         private CDN $cdn,
         private FlashMessage $flash,
     ) {
-        // Check if current user is logged in
-        if (isset($session['uid']) && $session['uid'] != null) {
+    }
 
-            // Search this user in the DB
-            // In case a user has a session without a valid user account
-            $user = $em->getRepository(User::class)->find($session['uid']);
-            if ($user) {
+    private function resolveUser(): ?User
+    {
+        // Read the user ID from the hydrated session
+        $uid = $this->session['uid'] ?? null;
+        if ($uid === null) {
+            $this->user         = null;
+            $this->resolved_uid = null;
 
-                // Check if banned
-                if ($user->getRole() == UserRole::Banned) {
-
-                    // Show message
-                    $this->flash->error('You have been banned.');
-
-                    // Don't login
-                    $session['uid'] = null;
-
-                    return;
-                }
-
-                // Set the currently logged in user
-                $this->user = $user;
-
-                // Set the theme
-                $theme->setTheme($user->getTheme());
-
-                // Set the CDN to use
-                $user_cdn_choice = $user->getCdn();
-                if ($user_cdn_choice !== null) {
-                    $cdn->setCdn($user->getCdn());
-                    $cdn->setUserChoice(true);
-                }
-            }
+            return null;
         }
+
+        $uid = (int) $uid;
+
+        // Return the already-loaded user entity if it matches the session UID
+        if ($this->user !== null && $this->resolved_uid === $uid) {
+            return $this->user;
+        }
+
+        // Look up the user in the database
+        $user = $this->em->getRepository(User::class)->find($uid);
+        if (!$user) {
+            $this->session['uid'] = null;
+            $this->user           = null;
+            $this->resolved_uid   = null;
+
+            return null;
+        }
+
+        // Reject banned accounts and clear their session
+        if ($user->getRole() == UserRole::Banned) {
+            $this->flash->error('You have been banned.');
+            $this->session['uid'] = null;
+            $this->user           = null;
+            $this->resolved_uid   = null;
+
+            return null;
+        }
+
+        // Cache the resolved user entity and apply their preferences
+        $this->user         = $user;
+        $this->resolved_uid = $uid;
+
+        // Apply the user's saved theme
+        $this->theme->setTheme($user->getTheme());
+
+        // Apply the user's preferred CDN if configured
+        $user_cdn_choice = $user->getCdn();
+        if ($user_cdn_choice !== null) {
+            $this->cdn->setCdn($user_cdn_choice);
+            $this->cdn->setUserChoice(true);
+        }
+
+        return $this->user;
     }
 
     public function createRememberMeSetCookie(?UserOAuthToken $oauth_token = null): SetCookie
     {
         // Make sure user is logged in
-        if (!$this->user) {
+        $user = $this->getUser();
+        if (!$user) {
             throw new \Exception('user not set');
         }
 
@@ -84,7 +107,7 @@ class Account
 
         // Create cookie token entity
         $token = new UserCookieToken();
-        $token->setUser($this->user);
+        $token->setUser($user);
         $token->setToken($cookie_token);
 
         // Add possible OAuth token to cookie token
@@ -122,13 +145,14 @@ class Account
     public function createEmailVerification(): int|false
     {
         // Make sure user is logged in
-        if (!$this->isLoggedIn()) {
+        $user = $this->getUser();
+        if (!$user) {
             throw new \Exception('need to be logged in to check if we need email verification');
         }
 
         // Create the verification in the DB
         $verification = new UserEmailVerification();
-        $verification->setUser($this->user);
+        $verification->setUser($user);
         $this->em->persist($verification);
         $this->em->flush();
 
@@ -137,14 +161,19 @@ class Account
 
     public function createEmailVerificationMail(UserEmailVerification $verification): int|false
     {
+        $user = $this->getUser();
+        if (!$user) {
+            throw new \Exception('user not set');
+        }
+
         // Create a mail
         // TODO: add template functionality
         $email_body = 'Please verify your email address for KeeperFX using the following link: ' . \PHP_EOL;
-        $email_body .= $_ENV['APP_ROOT_URL'] . '/verify-email/' . $this->user->getId() . '/' . $verification->getToken();
+        $email_body .= $_ENV['APP_ROOT_URL'] . '/verify-email/' . $user->getId() . '/' . $verification->getToken();
 
         // Create the mail in the mail queue and return the mail ID or FALSE on failure
         return $this->mailer->createMailForUser(
-            $this->user,
+            $user,
             'Verify your email address',
             $email_body,
             null,
@@ -154,11 +183,12 @@ class Account
 
     public function hasPendingEmailVerification(): bool
     {
-        if (!$this->isLoggedIn()) {
+        $user = $this->getUser();
+        if (!$user) {
             throw new \Exception('need to be logged in to check if we need email verification');
         }
 
-        $verification = $this->em->getRepository(UserEmailVerification::class)->findOneBy(['user' => $this->user]);
+        $verification = $this->em->getRepository(UserEmailVerification::class)->findOneBy(['user' => $user]);
 
         return $verification !== null;
     }
@@ -166,12 +196,13 @@ class Account
     public function removeExistingEmailVerification(): void
     {
         // User needs to be logged in
-        if (!$this->isLoggedIn()) {
-            throw new \Exception('need to be logged in to check if we need to remove email verification');
+        $user = $this->getUser();
+        if (!$user) {
+            throw new \Exception('need to be logged in to check if we need remove email verification');
         }
 
         // Check if there is a verification pending
-        $verification = $this->em->getRepository(UserEmailVerification::class)->findOneBy(['user' => $this->user]);
+        $verification = $this->em->getRepository(UserEmailVerification::class)->findOneBy(['user' => $user]);
         if (!$verification) {
             return;
         }
@@ -182,7 +213,7 @@ class Account
 
     public function isLoggedIn(): bool
     {
-        return $this->user !== null;
+        return $this->resolveUser() !== null;
     }
 
     /**
@@ -190,7 +221,7 @@ class Account
      */
     public function getUser(): ?User
     {
-        return $this->user;
+        return $this->resolveUser();
     }
 
     /**
@@ -198,7 +229,8 @@ class Account
      */
     public function setUser(?User $user): self
     {
-        $this->user = $user;
+        $this->user         = $user;
+        $this->resolved_uid = $user?->getId();
 
         return $this;
     }
@@ -215,13 +247,15 @@ class Account
     public function clearCurrentLoggedInUser(): void
     {
         $this->user           = null;
+        $this->resolved_uid   = null;
         $this->session['uid'] = null;
     }
 
     public function logIp(string $ip): void
     {
         // Check if user is logged in
-        if ($this->isLoggedIn() === false) {
+        $user = $this->getUser();
+        if (!$user) {
             return;
         }
 
@@ -231,7 +265,7 @@ class Account
         }
 
         // Check if this IP is already logged
-        $existing_ip_log = $this->em->getRepository(UserIpLog::class)->findOneBy(['user' => $this->user, 'ip' => $ip]);
+        $existing_ip_log = $this->em->getRepository(UserIpLog::class)->findOneBy(['user' => $user, 'ip' => $ip]);
         if ($existing_ip_log) {
 
             // Update the last seen timestamp
@@ -243,7 +277,7 @@ class Account
 
         // Make a new IP log
         $ip_log = new UserIpLog();
-        $ip_log->setUser($this->user);
+        $ip_log->setUser($user);
         $ip_log->setIp($ip);
 
         // Add IP log to DB
@@ -281,7 +315,7 @@ class Account
         }
 
         $user_log = new UserLog();
-        $user_log->setUser($this->user);
+        $user_log->setUser($this->getUser());
         $user_log->setLogType($log_type);
         $user_log->setVariables($variables);
         $user_log->setIp($ip);
@@ -295,7 +329,8 @@ class Account
         $theme_id = \strtolower($theme_id);
 
         // Make sure we are logged in
-        if ($this->isLoggedIn() === false) {
+        $user = $this->getUser();
+        if (!$user) {
             throw new \Exception('user needs to be logged in before we can set their theme');
         }
 
@@ -305,9 +340,9 @@ class Account
         }
 
         // Check if user needs updating
-        if ($this->user->getTheme() !== $theme_id) {
+        if ($user->getTheme() !== $theme_id) {
             // Update user
-            $this->user->setTheme($theme_id);
+            $user->setTheme($theme_id);
             $this->em->flush();
         }
 
