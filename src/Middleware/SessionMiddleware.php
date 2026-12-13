@@ -31,7 +31,7 @@ final readonly class SessionMiddleware implements MiddlewareInterface
 
         $incoming_id = FigRequestCookies::get($request, $cookie_name)->getValue();
 
-        if (\is_string($incoming_id) && $this->isValidId($incoming_id)) {
+        if (\is_string($incoming_id) && Session::isValidId($incoming_id)) {
             $item = $this->cache->getItem($incoming_id);
             if ($item->isHit() && \is_array($item->get())) {
                 $this->session->hydrate($incoming_id, $item->get());
@@ -45,7 +45,7 @@ final readonly class SessionMiddleware implements MiddlewareInterface
                 $this->cache->deleteItem($this->session->getPreviousId());
             }
 
-            return $this->applyCookie($response, '', delete: true);
+            return $this->applyCookie($request, $response, '', delete: true);
         }
 
         if ($this->session->isDirty()) {
@@ -69,7 +69,7 @@ final readonly class SessionMiddleware implements MiddlewareInterface
             $this->cache->save($item);
 
             if ($is_new_or_regenerated || $cookie_lifetime > 0) {
-                return $this->applyCookie($response, $session_id);
+                return $this->applyCookie($request, $response, $session_id);
             }
 
             return $response;
@@ -84,7 +84,7 @@ final readonly class SessionMiddleware implements MiddlewareInterface
                 $this->cache->save($item);
 
                 if ($cookie_lifetime > 0) {
-                    return $this->applyCookie($response, $session_id);
+                    return $this->applyCookie($request, $response, $session_id);
                 }
             }
         }
@@ -92,18 +92,18 @@ final readonly class SessionMiddleware implements MiddlewareInterface
         return $response;
     }
 
-    private function isValidId(string $id): bool
-    {
-        return \strlen($id) === 64 && \ctype_alnum($id);
-    }
+    private function applyCookie(
+        ServerRequestInterface $request,
+        ResponseInterface $response,
+        string $value,
+        bool $delete = false,
+    ): ResponseInterface {
 
-    private function applyCookie(ResponseInterface $response, string $value, bool $delete = false): ResponseInterface
-    {
         $cookie_name     = (string) (Config::get('session.cookie.name') ?? 'kfx_session');
         $cookie_lifetime = (int) (Config::get('session.cookie.lifetime') ?? 0);
         $cookie_path     = (string) (Config::get('session.cookie.path') ?? '/');
         $cookie_domain   = (string) (Config::get('session.cookie.domain') ?? '');
-        $cookie_secure   = (bool) (Config::get('session.cookie.secure') ?? false);
+        $cookie_secure   = (bool) (\strtolower($request->getUri()->getScheme()) === 'https');
         $cookie_httponly = (bool) (Config::get('session.cookie.httponly') ?? true);
         $cookie_samesite = (string) (Config::get('session.cookie.samesite') ?? 'Lax');
 

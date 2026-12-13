@@ -24,6 +24,8 @@ final class Session implements \ArrayAccess, \Countable, \IteratorAggregate
     private bool $is_dirty     = false;
     private bool $is_destroyed = false;
 
+    private const SESSION_ID_LENGTH = 42;
+
     /**
      * @param array<string, mixed> $data
      */
@@ -31,8 +33,7 @@ final class Session implements \ArrayAccess, \Countable, \IteratorAggregate
     {
         $this->id = $id;
 
-        // Mutate `$this->data` key-by-key instead of reassigning it
-        // Preserves any existing array references (used in CSRF library)
+        // Mutate `$this->data` key-by-key to preserve existing array references
         foreach (\array_keys($this->data) as $key) {
             if (!\array_key_exists($key, $data)) {
                 if (\is_array($this->data[$key])) {
@@ -64,7 +65,14 @@ final class Session implements \ArrayAccess, \Countable, \IteratorAggregate
 
     public function isDirty(): bool
     {
-        return $this->is_dirty || $this->data !== $this->initial_data;
+        if ($this->is_dirty) {
+            return true;
+        }
+
+        $current_data = \array_filter($this->data, static fn (mixed $v): bool => $v !== null);
+        $initial_data = \array_filter($this->initial_data, static fn (mixed $v): bool => $v !== null);
+
+        return $current_data !== $initial_data;
     }
 
     public function isDestroyed(): bool
@@ -75,17 +83,18 @@ final class Session implements \ArrayAccess, \Countable, \IteratorAggregate
     public function regenerate(): void
     {
         if ($this->id !== null) {
-            $this->previous_id = $this->id;
+            $this->previous_id ??= $this->id;
         }
 
-        $this->id       = StringHelper::generate(64);
-        $this->is_dirty = true;
+        $this->id           = self::generateId();
+        $this->is_dirty     = true;
+        $this->is_destroyed = false;
     }
 
     public function destroy(): void
     {
         if ($this->id !== null) {
-            $this->previous_id = $this->id;
+            $this->previous_id ??= $this->id;
         }
 
         $this->data         = [];
@@ -97,7 +106,7 @@ final class Session implements \ArrayAccess, \Countable, \IteratorAggregate
 
     public function count(): int
     {
-        return \count($this->data);
+        return \count($this->all());
     }
 
     /**
@@ -105,7 +114,7 @@ final class Session implements \ArrayAccess, \Countable, \IteratorAggregate
      */
     public function getIterator(): \Traversable
     {
-        return new \ArrayIterator($this->data);
+        return new \ArrayIterator($this->all());
     }
 
     public function offsetExists(mixed $offset): bool
@@ -116,10 +125,10 @@ final class Session implements \ArrayAccess, \Countable, \IteratorAggregate
     public function &offsetGet(mixed $offset): mixed
     {
         if (!\array_key_exists($offset, $this->data)) {
-            $null = null;
-
-            return $null;
+            $this->data[$offset] = null;
         }
+
+        $this->is_destroyed = false;
 
         return $this->data[$offset];
     }
@@ -131,6 +140,7 @@ final class Session implements \ArrayAccess, \Countable, \IteratorAggregate
         }
 
         $this->data[$offset] = $value;
+        $this->is_destroyed  = false;
     }
 
     public function offsetUnset(mixed $offset): void
@@ -143,7 +153,7 @@ final class Session implements \ArrayAccess, \Countable, \IteratorAggregate
      */
     public function toArray(): array
     {
-        return $this->data;
+        return $this->all();
     }
 
     /**
@@ -151,6 +161,16 @@ final class Session implements \ArrayAccess, \Countable, \IteratorAggregate
      */
     public function all(): array
     {
-        return $this->data;
+        return \array_filter($this->data, static fn (mixed $v): bool => $v !== null);
+    }
+
+    public static function generateId(): string
+    {
+        return StringHelper::generate(self::SESSION_ID_LENGTH);
+    }
+
+    public static function isValidId(string $id): bool
+    {
+        return (\strlen($id) === self::SESSION_ID_LENGTH) && \ctype_alnum($id);
     }
 }

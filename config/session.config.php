@@ -13,7 +13,6 @@ return [
         'lifetime' => 0, // 0 = expire when browser closes
         'path'     => '/',
         'domain'   => '',
-        'secure'   => false, // Set true in production (HTTPS)
         'httponly' => true,
         'samesite' => 'Lax',
     ],
