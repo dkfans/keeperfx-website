@@ -70,7 +70,7 @@ class Account
             return null;
         }
 
-        // Cache the resolved user entity and apply their preferences
+        // Load the resolved user entity
         $this->user         = $user;
         $this->resolved_uid = $uid;
 
