@@ -48,9 +48,24 @@ final class Session implements \ArrayAccess, \Countable, \IteratorAggregate
             $this->data[$key] = $value;
         }
 
-        $this->initial_data = $this->data;
+        $this->initial_data = self::cloneArray($this->data);
         $this->is_dirty     = false;
         $this->is_destroyed = false;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    private static function cloneArray(array $data): array
+    {
+        $copy = [];
+        foreach ($data as $key => $value) {
+            $copy[$key] = \is_array($value) ? self::cloneArray($value) : $value;
+        }
+
+        return $copy;
     }
 
     public function getId(): ?string
@@ -166,7 +181,10 @@ final class Session implements \ArrayAccess, \Countable, \IteratorAggregate
 
     public static function generateId(): string
     {
-        return StringHelper::generate(self::SESSION_ID_LENGTH);
+        return StringHelper::generate(
+            length: self::SESSION_ID_LENGTH,
+            keyspace: '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
+        );
     }
 
     public static function isValidId(string $id): bool
