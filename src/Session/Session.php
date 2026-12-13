@@ -24,7 +24,7 @@ final class Session implements \ArrayAccess, \Countable, \IteratorAggregate
     private bool $is_dirty     = false;
     private bool $is_destroyed = false;
 
-    private const SESSION_ID_LENGTH = 42;
+    private const SESSION_ID_LENGTH = 64;
 
     /**
      * @param array<string, mixed> $data
