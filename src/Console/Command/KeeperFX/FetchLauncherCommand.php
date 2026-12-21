@@ -50,13 +50,34 @@ class FetchLauncherCommand extends Command
             return Command::FAILURE;
         }
 
+        // Make sure a Github token is set
+        if (
+            !isset($_ENV['APP_GITHUB_API_AUTH_TOKEN'])
+            || empty($_ENV['APP_GITHUB_API_AUTH_TOKEN'])
+        ) {
+            $output->writeln('[-] Github token not set');
+            $output->writeln("[>] ENV VAR: 'APP_GITHUB_API_AUTH_TOKEN'");
+
+            return Command::FAILURE;
+        }
+
         // Start
         $output->writeln('[>] Fetching latest launcher releases...');
         $output->writeln('[>] API Endpoint: ' . self::GITHUB_RELEASE_URL);
 
         // Create HTTP client
         $client = new \GuzzleHttp\Client(
-            ['verify' => false] // Don't verify SSL connection
+            [
+                // Don't verify SSL connection
+                'verify' => false,
+
+                // Auth
+                'headers' => [
+                    'Accept'               => 'application/vnd.github+json',
+                    'Authorization'        => 'Bearer ' . $_ENV['APP_GITHUB_API_AUTH_TOKEN'],
+                    'X-GitHub-Api-Version' => '2022-11-28',
+                ],
+            ]
         );
 
         // Fetch releases
