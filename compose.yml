@@ -61,6 +61,12 @@ services:
             retries: 3
         environment:
             COMPOSER_CACHE_DIR: /app/cache
+        labels:
+            ofelia.enabled: "true"
+            ofelia.job-exec.crunz.schedule: "0 * * * * *"
+            ofelia.job-exec.crunz.command: "php ./vendor/bin/crunz schedule:run"
+            ofelia.job-exec.crunz.user: "www-data"
+            ofelia.job-exec.crunz.no-overlap: "false"
 
     nginx:
         image: nginx:latest
@@ -86,16 +92,16 @@ services:
             retries: 3
 
     cron:
-        image: whefter/cron
+        image: mcuadros/ofelia:latest
         container_name: kfx-cron
         restart: unless-stopped
-        network_mode: none
+        command: daemon --docker -f label=com.docker.compose.project=keeperfx-website
         volumes:
-            - "/var/run/docker.sock:/var/run/docker.sock"
-        environment:
-            CRON_APP_TASKS: "* * * * * docker exec -u www-data kfx-php php ./vendor/bin/crunz schedule:run &"
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+        depends_on:
+            - php
         healthcheck:
-            test: ["CMD-SHELL", "pgrep crond || exit 1"]
+            test: ["CMD-SHELL", "pgrep ofelia || exit 1"]
             interval: 10s
             timeout: 3s
             retries: 3
