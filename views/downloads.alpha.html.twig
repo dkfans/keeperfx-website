@@ -8,81 +8,83 @@
 
 {% block content %}
 
-{{ render_flash_messages() }}
+    {{ render_flash_messages() }}
 
-{# Alpha patches #}
-<div class="content-box bg-keeper bd-keeper">
-    <div class="content-header">
-        <h2>Alpha Patches</h2>
-    </div>
-    <div class="content-body">
+    {# Alpha patches #}
+    <div class="content-box bg-keeper bd-keeper">
+        <div class="content-header">
+            <h2>Alpha Patches</h2>
+        </div>
+        <div class="content-body">
 
-        {% if alpha_builds|length > 20 %}
+            {% if alpha_builds|length > 20 %}
+                <p>
+                    <a href="/downloads" data-instant>Go back to downloads</a>
+                </p>
+            {% endif %}
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Size</th>
+                        <th>Mirrors</th>
+                        <th>Date (GMT)</th>
+                        <th>Title</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for build in alpha_builds %}
+                        <tr>
+                            <td style="text-wrap: nowrap">
+                                <a href="{{ globals.cdn.base_url }}/download/alpha/{{ build.filename|url_encode }}" data-alpha-patch-download="true" download>
+                                    {{ build.name }}
+                                </a>
+                            </td>
+                            <td style="text-wrap: nowrap">{{ build.sizeInBytes|format_bytes }}</td>
+                            <td>
+                                {% if globals.cdn.endpoints is not empty and globals.cdn.endpoints > 1 %}
+                                    {% set cdn_loop_count = 1 %}
+                                    {%- for endpoint_id, endpoint in globals.cdn.endpoints -%}
+                                        {%- if endpoint_id != globals.cdn.id -%}
+                                            {%- if cdn_loop_count > 1 %}, {% endif -%}
+                                            <a href="{{ endpoint.url }}/download/alpha/{{ build.filename|url_encode }}" data-bs-toggle="popover" data-bs-content="{{ endpoint.name }} ({{ endpoint.location.name }})" data-bs-placement="top" data-alpha-patch-download="true" download>#{{ cdn_loop_count }}</a>
+                                            {%- set cdn_loop_count = cdn_loop_count + 1 -%}
+                                        {%- endif -%}
+                                    {%- endfor -%}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-wrap: nowrap">
+
+                                <span
+                                    data-bs-toggle="popover"
+                                    data-bs-content="{{ build.timestamp|date('Y/m/d - H:i') }}"
+                                    data-bs-placement="top"
+                                    style="cursor: default;"
+                                >
+                                    {{ build.timestamp|date('Y-m-d') }}
+                                </span>
+                            </td>
+                            <td>
+                                {{ build.workflowTitle|github_interact }}
+                                {% if build.commitComment %}
+                                    <p class="text-muted" style="margin: 0; padding:0;">{{ build.commitComment|strip_markdown|nl2br }}</p>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
             <p>
                 <a href="/downloads" data-instant>Go back to downloads</a>
             </p>
-        {% endif %}
 
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Size</th>
-                    <th>Mirrors</th>
-                    <th>Date (GMT)</th>
-                    <th>Title</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for build in alpha_builds %}
-                    <tr>
-                        <td style="text-wrap: nowrap">
-                            <a href="{{ globals.cdn.base_url }}/download/alpha/{{ build.filename|url_encode }}" data-alpha-patch-download="true" download>
-                                {{ build.name }}
-                            </a>
-                        </td>
-                        <td>{{ build.sizeInBytes|format_bytes }}</td>
-                        <td>
-                            {% if globals.cdn.endpoints is not empty and globals.cdn.endpoints > 1 %}
-                                {% set cdn_loop_count = 1 %}
-                                {%- for endpoint_id, endpoint in globals.cdn.endpoints -%}
-                                    {%- if endpoint_id != globals.cdn.id -%}
-                                        {%- if cdn_loop_count > 1 %}, {% endif -%}
-                                        <a href="{{ endpoint.url }}/download/alpha/{{ build.filename|url_encode }}" data-bs-toggle="popover" data-bs-content="{{ endpoint.name }} ({{ endpoint.location.name }})" data-bs-placement="top" data-alpha-patch-download="true" download>#{{ cdn_loop_count }}</a>
-                                        {%- set cdn_loop_count = cdn_loop_count + 1 -%}
-                                    {%- endif -%}
-                                {%- endfor -%}
-                            {% else %}
-                                <span class="text-muted">-</span>
-                            {% endif %}
-                        </td>
-                        <td style="text-wrap: nowrap">
-
-                            <span
-                                data-bs-toggle="popover"  data-bs-content="{{ build.timestamp|date('Y/m/d - H:i') }}" data-bs-placement="top"
-                                style="cursor: default;"
-                            >
-                                {{ build.timestamp|date('Y-m-d') }}
-                            </span>
-                        </td>
-                        <td>
-                            {{ build.workflowTitle|github_interact }}
-                            {% if build.commitComment %}
-                                <p class="text-muted" style="margin: 0; padding:0;">{{ build.commitComment|strip_markdown|nl2br }}</p>
-                            {% endif %}
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-
-        <p>
-            <a href="/downloads" data-instant>Go back to downloads</a>
-        </p>
-
+        </div>
     </div>
-</div>
 
-{% include 'downloads.notice.html.twig' %}
+    {% include 'downloads.notice.html.twig' %}
 
 {% endblock %}

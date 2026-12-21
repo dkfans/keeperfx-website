@@ -8,101 +8,109 @@
 
 {% block content %}
 
-{{ render_flash_messages() }}
+    {{ render_flash_messages() }}
 
-{# Download buttons #}
-<div class="d-flex flex-column align-items-center" style="margin: 5em 15px 6em 15px; padding: 10px;">
+    {# Download buttons #}
+    <div class="d-flex flex-column align-items-center" style="margin: 5em 15px 6em 15px; padding: 10px;">
 
-    <h2 class="mt-3 mb-4">Download KeeperFX</h2>
+        <h2 class="mt-3 mb-4">Download KeeperFX</h2>
 
-    <div class="d-flex flex-row align-items-center" style="gap: 20px">
+        <div class="d-flex flex-row align-items-center" style="gap: 20px">
 
-        {% if launcher %}
+            {% if launcher %}
 
-            <a href="{{ globals.cdn.base_url }}/download/web-installer/{{ launcher.nameHash }}/keeperfx-web-installer.exe"
-                class="btn btn-medieval p-3 text-start"
-                role="button"
-                data-launcher-download="true"
-                download>
+                <a
+                    href="{{ globals.cdn.base_url }}/download/web-installer/{{ launcher.nameHash }}/keeperfx-web-installer.exe"
+                    class="btn btn-medieval p-3 text-start"
+                    role="button"
+                    data-launcher-download="true"
+                    download
+                >
 
-                <div class="row align-items-center g-4 p-2">
-                    <div class="col-auto">
-                        {# style="filter: invert(45%) sepia(80%) saturate(3929%) hue-rotate(188deg) brightness(99%) contrast(111%); #}
-                        <img src="/img/os/windows.svg"
-                            style="filter: invert(100%) brightness(90%);
-                                    width: 52px; height: 52px;" />
-                    </div>
-                    <div class="col">
-                        <h4 class="fs-5 text-white">
-                            KeeperFX for Windows
-                        </h4>
-
-                        <div class="d-flex flex-column" style="font-size: 0.85em;">
-                            <span class="text-gray">Online <span class="text-white">Installer + Updater</span></span>
-                            <span class="text-gray"><span class="text-white">Windows 10</span> and higher (<span class="text-white">64bit</span>)</span>
+                    <div class="row align-items-center g-4 p-2">
+                        <div class="col-auto">
+                            {# style="filter: invert(45%) sepia(80%) saturate(3929%) hue-rotate(188deg) brightness(99%) contrast(111%); #}
+                            <img
+                                src="/img/os/windows.svg"
+                                style="filter: invert(100%) brightness(90%);
+                                    width: 52px; height: 52px;"
+                            />
                         </div>
+                        <div class="col">
+                            <h4 class="fs-5 text-white">
+                                KeeperFX for Windows
+                            </h4>
 
+                            <div class="d-flex flex-column" style="font-size: 0.85em;">
+                                <span class="text-gray">Online <span class="text-white">Installer + Updater</span></span>
+                                <span class="text-gray"><span class="text-white">Windows 10</span> and higher (<span class="text-white">64bit</span>)</span>
+                            </div>
+
+                        </div>
                     </div>
-                </div>
-            </a>
+                </a>
 
-            {# <span class="mt-2 font-monospace text-dark text-center" style="font-size: 0.85em">
+                {# <span class="mt-2 font-monospace text-dark text-center" style="font-size: 0.85em">
                 keeperfx-web-installer.exe ({{ launcher.sizeInBytes|format_bytes }})
                 <br />
                 SHA256: abc123abc123abc123abc123abc123abc123
             </span> #}
 
-        {% endif %}
+            {% endif %}
 
-        <div class="btn btn-medieval btn-medieval-black p-3 text-start" style="cursor: not-allowed;">
-            <div class="row align-items-center g-4 p-2">
-                <div class="col-auto">
-                    {# style="filter: invert(45%) sepia(80%) saturate(3929%) hue-rotate(188deg) brightness(99%) contrast(111%); #}
-                    <img src="/img/os/linux.svg"
-                        style="filter: invert(100%) brightness(90%);
-                                width: 52px; height: 52px;" />
-                </div>
-                <div class="col">
-                    <h4 class="fs-5 text-white">
-                        KeeperFX for Linux
-                    </h4>
-
-                    <div class="d-flex flex-column" style="font-size: 0.85em;">
-                        <span class="text-gray">Not available yet</span>
-                        <span class="text-muted">Coming soon...</span>
+            <div class="btn btn-medieval btn-medieval-black p-3 text-start" style="cursor: not-allowed;">
+                <div class="row align-items-center g-4 p-2">
+                    <div class="col-auto">
+                        {# style="filter: invert(45%) sepia(80%) saturate(3929%) hue-rotate(188deg) brightness(99%) contrast(111%); #}
+                        <img
+                            src="/img/os/linux.svg"
+                            style="filter: invert(100%) brightness(90%);
+                                width: 52px; height: 52px;"
+                        />
                     </div>
+                    <div class="col">
+                        <h4 class="fs-5 text-white">
+                            KeeperFX for Linux
+                        </h4>
 
+                        <div class="d-flex flex-column" style="font-size: 0.85em;">
+                            <span class="text-gray">Not available yet</span>
+                            <span class="text-muted">Coming soon...</span>
+                        </div>
+
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="btn btn-medieval btn-medieval-black p-3 text-start" style="cursor: not-allowed;">
-            <div class="row align-items-center g-4 p-2">
-                <div class="col-auto">
-                    {# style="filter: invert(45%) sepia(80%) saturate(3929%) hue-rotate(188deg) brightness(99%) contrast(111%); #}
-                    <img src="/img/os/apple.svg"
-                        style="filter: invert(100%) brightness(90%);
-                                width: 52px; height: 52px;" />
-                </div>
-                <div class="col">
-                    <h4 class="fs-5 text-white">
-                        KeeperFX for Mac
-                    </h4>
-
-                    <div class="d-flex flex-column" style="font-size: 0.85em;">
-                        <span class="text-gray">Not available yet</span>
-                        <span class="text-muted">Maybe some day</span>
+            <div class="btn btn-medieval btn-medieval-black p-3 text-start" style="cursor: not-allowed;">
+                <div class="row align-items-center g-4 p-2">
+                    <div class="col-auto">
+                        {# style="filter: invert(45%) sepia(80%) saturate(3929%) hue-rotate(188deg) brightness(99%) contrast(111%); #}
+                        <img
+                            src="/img/os/apple.svg"
+                            style="filter: invert(100%) brightness(90%);
+                                width: 52px; height: 52px;"
+                        />
                     </div>
+                    <div class="col">
+                        <h4 class="fs-5 text-white">
+                            KeeperFX for Mac
+                        </h4>
 
+                        <div class="d-flex flex-column" style="font-size: 0.85em;">
+                            <span class="text-gray">Not available yet</span>
+                            <span class="text-muted">Maybe some day</span>
+                        </div>
+
+                    </div>
                 </div>
             </div>
+
         </div>
 
     </div>
 
-</div>
-
-{# <div class="content-box" style="padding: 10px; text-align: center;">
+    {# <div class="content-box" style="padding: 10px; text-align: center;">
     {% if workshop_globals.stable_builds|length > 0 %}
         <a href="{{ (workshop_globals.stable_builds|first).downloadUrl }}" class="btn btn-medieval" style="margin: 15px; min-height: 100px; padding: 20px" data-stable-build-download="true" download>
             <h3>Download latest release</h3>
@@ -117,203 +125,205 @@
     {% endif %}
 </div> #}
 
-{# Stable Releases #}
-<div class="content-box bg-keeper bd-keeper">
-    <div class="content-header">
-        <h2>Full Releases</h2>
-        <h6 class="text-muted">Windows - Portable</h6>
-    </div>
-    <div class="content-body">
-
-        <p>
-            These are the direct downloads for <strong>KeeperFX</strong> containing all of the required files.
-            When you start the launcher for the first time you will have to point to an existing Dungeon Keeper installation.
-            If you are using <strong>Windows 8 or earlier</strong> it's suggested to follow the <a href="/wiki/Home" target="_blank">installation instructions</a>
-            and use the included <strong>legacy</strong> launcher.
-        </p>
-        <p>
-            Currently <strong>only Windows is supported</strong>, but Linux and Mac users can use <a href="https://www.winehq.org/" target="_blank">Wine <ion-icon name="open-outline" class="outgoing"></ion-icon></a>.
-            If your computer can not open the archive directly, we recommend using <a href="https://www.7-zip.org/" target="_blank">7zip <ion-icon name="open-outline" class="outgoing"></ion-icon></a> to extract the files.
-        </p>
-        <p class="mb-1">
-            <strong>Please note:</strong>
-        </p>
-        <div style="margin: 0px 40px;">
-            <lu>
-                <li>
-                    Updating KeeperFX will often break your saves. If you don't want to lose progress, it's suggested to complete your games before updating.
-                </li>
-                <li>
-                    You will have to remove your old version before installing a new one. Alternatively you can install it in a separate folder.
-                </li>
-            </lu>
+    {# Stable Releases #}
+    <div class="content-box bg-keeper bd-keeper">
+        <div class="content-header">
+            <h2>Full Releases</h2>
+            <h6 class="text-muted">Windows - Portable</h6>
         </div>
+        <div class="content-body">
 
-        <table class="table" style="margin-top: 40px;">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Size</th>
-                    <th>Mirrors</th>
-                    <th>Date</th>
-                    <th>News Post</th>
-                    <th>Commits</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for release in workshop_globals.latest_stable_minor_releases|slice(0, 3) %}
-                    <tr class="{% if loop.first %}latest-release{% endif %}">
-                        <td style="text-wrap: nowrap">
-                            <a href="{{ release.downloadUrl }}" data-stable-build-download="true" download>
-                                {{ release.name }}
-                            </a>
-                            {% if loop.first %}(latest){% endif %}
-                        </td>
-                        <td>{{ release.sizeInBytes|format_bytes }}</td>
-                        <td>
-                            {% if release.mirrors is not empty %}
-                                {% for mirror in release.mirrors %}{% if loop.index > 1 %}, {% endif %}<a href="{{ mirror.url }}" data-stable-build-download="true" download>#{{ loop.index }}</a>{% endfor %}
-                            {% else %}
-                                <span class="text-muted">-</span>
-                            {% endif %}
-                        </td>
-                        <td style="text-wrap: nowrap">
-                            {{ release.timestamp|date('Y-m-d') }}
-                        </td>
-                        <td>
-                            {% if release.linkedNewsPost is not null %}
-                                <a href="/news/{{ release.linkedNewsPost.id }}/{{ release.linkedNewsPost.createdTimestamp|date('Y-m-d') }}/{{ release.linkedNewsPost.titleSlug }}" data-instant>View</a>
-                            {% else %}
-                                <span class="text-muted">-</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if release.commits.count > 0 %}
-                                <a href="/commits/{{ release.tag }}">Commits</a>
-                                ({{ release.commits.count }})
-                            {% else %}
-                                <span class="text-muted">-</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-
-        <div class="d-flex justify-content-between">
-            <div>
-                <a href="/downloads/stable" data-instant>Browse all stable builds...</a>
+            <p>
+                These are the direct downloads for <strong>KeeperFX</strong> containing all of the required files.
+                When you start the launcher for the first time you will have to point to an existing Dungeon Keeper installation.
+                If you are using <strong>Windows 8 or earlier</strong> it's suggested to follow the <a href="/wiki/Home" target="_blank">installation instructions</a>
+                and use the included <strong>legacy</strong> launcher.
+            </p>
+            <p>
+                Currently <strong>only Windows is supported</strong>, but Linux and Mac users can use <a href="https://www.winehq.org/" target="_blank">Wine <ion-icon name="open-outline" class="outgoing"></ion-icon></a>.
+                If your computer can not open the archive directly, we recommend using <a href="https://www.7-zip.org/" target="_blank">7zip <ion-icon name="open-outline" class="outgoing"></ion-icon></a> to extract the files.
+            </p>
+            <p class="mb-1">
+                <strong>Please note:</strong>
+            </p>
+            <div style="margin: 0px 40px;">
+                <lu>
+                    <li>
+                        Updating KeeperFX will often break your saves. If you don't want to lose progress, it's suggested to complete your games before updating.
+                    </li>
+                    <li>
+                        You will have to remove your old version before installing a new one. Alternatively you can install it in a separate folder.
+                    </li>
+                </lu>
             </div>
 
-            <div style="text-align: right;">
-                <i class="text-muted">Full releases are automatically pulled from the <a href="https://github.com/dkfans/keeperfx/releases" target="_blank">GitHub releases <ion-icon name="open-outline" class="outgoing"></ion-icon></a> page.</i>
-            </div>
-        </div>
-
-    </div>
-</div>
-
-{# Alpha patches #}
-<div class="content-box bg-keeper bd-keeper">
-    <div class="content-header">
-        <h2>Alpha Patches</h2>
-        <h6 class="text-muted">for Windows</h6>
-    </div>
-    <div class="content-body">
-        <p>
-            Alpha patches are work-in-progress builds that are shared with the community to test the latest features and fixes.
-            It's important to note that these versions might have new bugs that could break the game.
-        </p>
-        <p>
-            These builds are provided as patches which should be extracted over the files of the latest full release.
-            All patches contain the earlier patches as well.
-        </p>
-        <p class="py-3 bd-keeper" style="{# border: 1px solid #ff4217; #}background-color: rgba(0,0,0,0.3)">
-            If you are using these builds, we would love to hear your feedback.
-            The best way to get in contact with the developers is on the <a href="https://discord.gg/{{ get_env('APP_DISCORD_INVITE_ID') }}" target="_blank">Keeper Klan Discord channel <ion-icon name="open-outline" class="outgoing"></ion-icon></a>.
-            You can also <a href="https://github.com/dkfans/keeperfx/issues" target="_blank">report an issue on Github <ion-icon name="open-outline" class="outgoing"></ion-icon></a> if you run into any trouble.
-        </p>
-        <p class="mb-1">
-            <strong>Please note:</strong>
-        </p>
-        <div style="margin: 0px 40px;">
-            <lu>
-                <li>
-                    Updating KeeperFX will often break your saves. If you don't want to lose progress, it's suggested to complete your games before updating.
-                </li>
-                <li>
-                    Alpha patches contain the <code>_keeperfx.cfg</code> file which might contain new settings.
-                    It's recommended to compare this file to your original <code>keeperfx.cfg</code> and copy over any new settings.
-                </li>
-            </lu>
-        </div>
-
-        <table class="table" style="margin-top: 40px;">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Size</th>
-                    <th>Mirrors</th>
-                    <th>Date (GMT)</th>
-                    <th>Title</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for build in alpha_builds %}
+            <table class="table" style="margin-top: 40px;">
+                <thead>
                     <tr>
-                        <td style="text-wrap: nowrap">
-                            <a href="{{ globals.cdn.base_url }}/download/alpha/{{ build.filename|url_encode }}" data-alpha-patch-download="true" download>
-                                {{ build.name }}
-                            </a>
-                        </td>
-                        <td>{{ build.sizeInBytes|format_bytes }}</td>
-                        <td>
-                            {% if globals.cdn.endpoints is not empty and globals.cdn.endpoints > 1 %}
-                                {% set cdn_loop_count = 1 %}
-                                {%- for endpoint_id, endpoint in globals.cdn.endpoints -%}
-                                    {%- if endpoint_id != globals.cdn.id -%}
-                                        {%- if cdn_loop_count > 1 %}, {% endif -%}
-                                        <a href="{{ endpoint.url }}/download/alpha/{{ build.filename|url_encode }}" data-bs-toggle="popover" data-bs-content="{{ endpoint.name }} ({{ endpoint.location.name }})" data-bs-placement="top" data-alpha-patch-download="true" download>#{{ cdn_loop_count }}</a>
-                                        {%- set cdn_loop_count = cdn_loop_count + 1 -%}
-                                    {%- endif -%}
-                                {%- endfor -%}
-                            {% else %}
-                                <span class="text-muted">-</span>
-                            {% endif %}
-                        </td>
-                        <td style="text-wrap: nowrap">
-                            <time
-                                datetime="{{ build.timestamp|date('Y/m/d - H:i') }}"
-                                data-bs-toggle="popover"  data-bs-content="{{ build.timestamp|date('Y/m/d - H:i') }}" data-bs-placement="top"
-                                style="cursor: default; border-bottom: 1px solid #222; box-sizing: border-box;"
-                            >
-                                {{ build.timestamp|date('Y/m/d - H:i') }}
-                            </time>
-                        </td>
-                        <td>
-                            {{ build.workflowTitle|github_interact }}
-                            {% if build.commitComment %}
-                                <p class="text-muted" style="margin: 0; padding:0;">{{ build.commitComment|strip_markdown|nl2br }}</p>
-                            {% endif %}
-                        </td>
+                        <th>Name</th>
+                        <th>Size</th>
+                        <th>Mirrors</th>
+                        <th>Date</th>
+                        <th>News Post</th>
+                        <th>Commits</th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for release in workshop_globals.latest_stable_minor_releases|slice(0, 3) %}
+                        <tr class="{% if loop.first %}latest-release{% endif %}">
+                            <td style="text-wrap: nowrap">
+                                <a href="{{ release.downloadUrl }}" data-stable-build-download="true" download>
+                                    {{ release.name }}
+                                </a>
+                                {% if loop.first %}(latest){% endif %}
+                            </td>
+                            <td style="text-wrap: nowrap">{{ release.sizeInBytes|format_bytes }}</td>
+                            <td>
+                                {% if release.mirrors is not empty %}
+                                    {% for mirror in release.mirrors %}{% if loop.index > 1 %}, {% endif %}<a href="{{ mirror.url }}" data-stable-build-download="true" download>#{{ loop.index }}</a>{% endfor %}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-wrap: nowrap">
+                                {{ release.timestamp|date('Y-m-d') }}
+                            </td>
+                            <td>
+                                {% if release.linkedNewsPost is not null %}
+                                    <a href="/news/{{ release.linkedNewsPost.id }}/{{ release.linkedNewsPost.createdTimestamp|date('Y-m-d') }}/{{ release.linkedNewsPost.titleSlug }}" data-instant>View</a>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if release.commits.count > 0 %}
+                                    <a href="/commits/{{ release.tag }}">Commits</a>
+                                    ({{ release.commits.count }})
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
 
-        <div class="d-flex justify-content-between">
-            <div>
-                <a href="/downloads/alpha" data-instant>Browse all alpha patches...</a>
+            <div class="d-flex justify-content-between">
+                <div>
+                    <a href="/downloads/stable" data-instant>Browse all stable builds...</a>
+                </div>
+
+                <div style="text-align: right;">
+                    <i class="text-muted">Full releases are automatically pulled from the <a href="https://github.com/dkfans/keeperfx/releases" target="_blank">GitHub releases <ion-icon name="open-outline" class="outgoing"></ion-icon></a> page.</i>
+                </div>
             </div>
 
-            <div style="text-align: right;">
-                <i class="text-muted">Alpha patches are automatically pulled from the <a href="https://github.com/dkfans/keeperfx/actions/workflows/build-alpha-patch-signed.yml" target="_blank">GitHub Alpha build workflow <ion-icon name="open-outline" class="outgoing"></ion-icon></a> page.</i>
-            </div>
         </div>
-
     </div>
-</div>
 
-{% include 'downloads.notice.html.twig' %}
+    {# Alpha patches #}
+    <div class="content-box bg-keeper bd-keeper">
+        <div class="content-header">
+            <h2>Alpha Patches</h2>
+            <h6 class="text-muted">for Windows</h6>
+        </div>
+        <div class="content-body">
+            <p>
+                Alpha patches are work-in-progress builds that are shared with the community to test the latest features and fixes.
+                It's important to note that these versions might have new bugs that could break the game.
+            </p>
+            <p>
+                These builds are provided as patches which should be extracted over the files of the latest full release.
+                All patches contain the earlier patches as well.
+            </p>
+            <p class="py-3 bd-keeper" style="{# border: 1px solid #ff4217; #}background-color: rgba(0,0,0,0.3)">
+                If you are using these builds, we would love to hear your feedback.
+                The best way to get in contact with the developers is on the <a href="https://discord.gg/{{ get_env('APP_DISCORD_INVITE_ID') }}" target="_blank">Keeper Klan Discord channel <ion-icon name="open-outline" class="outgoing"></ion-icon></a>.
+                You can also <a href="https://github.com/dkfans/keeperfx/issues" target="_blank">report an issue on Github <ion-icon name="open-outline" class="outgoing"></ion-icon></a> if you run into any trouble.
+            </p>
+            <p class="mb-1">
+                <strong>Please note:</strong>
+            </p>
+            <div style="margin: 0px 40px;">
+                <lu>
+                    <li>
+                        Updating KeeperFX will often break your saves. If you don't want to lose progress, it's suggested to complete your games before updating.
+                    </li>
+                    <li>
+                        Alpha patches contain the <code>_keeperfx.cfg</code> file which might contain new settings.
+                        It's recommended to compare this file to your original <code>keeperfx.cfg</code> and copy over any new settings.
+                    </li>
+                </lu>
+            </div>
+
+            <table class="table" style="margin-top: 40px;">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Size</th>
+                        <th>Mirrors</th>
+                        <th>Date (GMT)</th>
+                        <th>Title</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for build in alpha_builds %}
+                        <tr>
+                            <td style="text-wrap: nowrap">
+                                <a href="{{ globals.cdn.base_url }}/download/alpha/{{ build.filename|url_encode }}" data-alpha-patch-download="true" download>
+                                    {{ build.name }}
+                                </a>
+                            </td>
+                            <td style="text-wrap: nowrap">{{ build.sizeInBytes|format_bytes }}</td>
+                            <td>
+                                {% if globals.cdn.endpoints is not empty and globals.cdn.endpoints > 1 %}
+                                    {% set cdn_loop_count = 1 %}
+                                    {%- for endpoint_id, endpoint in globals.cdn.endpoints -%}
+                                        {%- if endpoint_id != globals.cdn.id -%}
+                                            {%- if cdn_loop_count > 1 %}, {% endif -%}
+                                            <a href="{{ endpoint.url }}/download/alpha/{{ build.filename|url_encode }}" data-bs-toggle="popover" data-bs-content="{{ endpoint.name }} ({{ endpoint.location.name }})" data-bs-placement="top" data-alpha-patch-download="true" download>#{{ cdn_loop_count }}</a>
+                                            {%- set cdn_loop_count = cdn_loop_count + 1 -%}
+                                        {%- endif -%}
+                                    {%- endfor -%}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-wrap: nowrap">
+                                <time
+                                    datetime="{{ build.timestamp|date('Y/m/d - H:i') }}"
+                                    data-bs-toggle="popover"
+                                    data-bs-content="{{ build.timestamp|date('Y/m/d - H:i') }}"
+                                    data-bs-placement="top"
+                                    style="cursor: default; border-bottom: 1px solid #222; box-sizing: border-box;"
+                                >
+                                    {{ build.timestamp|date('Y/m/d - H:i') }}
+                                </time>
+                            </td>
+                            <td>
+                                {{ build.workflowTitle|github_interact }}
+                                {% if build.commitComment %}
+                                    <p class="text-muted" style="margin: 0; padding:0;">{{ build.commitComment|strip_markdown|nl2br }}</p>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="d-flex justify-content-between">
+                <div>
+                    <a href="/downloads/alpha" data-instant>Browse all alpha patches...</a>
+                </div>
+
+                <div style="text-align: right;">
+                    <i class="text-muted">Alpha patches are automatically pulled from the <a href="https://github.com/dkfans/keeperfx/actions/workflows/build-alpha-patch-signed.yml" target="_blank">GitHub Alpha build workflow <ion-icon name="open-outline" class="outgoing"></ion-icon></a> page.</i>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    {% include 'downloads.notice.html.twig' %}
 
 {% endblock %}

@@ -8,79 +8,79 @@
 
 {% block content %}
 
-{{ render_flash_messages() }}
+    {{ render_flash_messages() }}
 
-{# Stable Releases #}
-<div class="content-box bg-keeper bd-keeper">
-    <div class="content-header">
-        <h2>Stable Releases</h2>
-    </div>
-    <div class="content-body">
+    {# Stable Releases #}
+    <div class="content-box bg-keeper bd-keeper">
+        <div class="content-header">
+            <h2>Stable Releases</h2>
+        </div>
+        <div class="content-body">
 
-        {% if stable_releases|length > 20 %}
+            {% if stable_releases|length > 20 %}
+                <p>
+                    <a href="/downloads" data-instant>Go back to downloads</a>
+                </p>
+            {% endif %}
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Size</th>
+                        <th>Mirrors</th>
+                        <th>Date</th>
+                        <th>News Post</th>
+                        <th>Commits</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for release in stable_releases %}
+                        <tr class="{% if loop.first %}latest-release{% endif %}">
+                            <td style="text-wrap: nowrap">
+                                <a href="{{ release.downloadUrl }}" data-stable-build-download="true" download>
+                                    {{ release.name }}
+                                </a>
+                                {% if loop.first %}(latest){% endif %}
+                            </td>
+                            <td style="text-wrap: nowrap">{{ release.sizeInBytes|format_bytes }}</td>
+                            <td>
+                                {% if release.mirrors is not empty %}
+                                    {% for mirror in release.mirrors %}{% if loop.index > 1 %}, {% endif %}<a href="{{ mirror.url }}" target="_blank">#{{ loop.index }}</a>{% endfor %}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-wrap: nowrap">
+                                {{ release.timestamp|date('Y-m-d') }}
+                            </td>
+                            <td>
+                                {% if release.linkedNewsPost is not null %}
+                                    <a href="/news/{{ release.linkedNewsPost.id }}/{{ release.linkedNewsPost.createdTimestamp|date('Y-m-d') }}/{{ release.linkedNewsPost.titleSlug }}" data-instant>View</a>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if release.commits.count > 0 %}
+                                    <a href="/commits/{{ release.tag }}">Commits</a>
+                                    ({{ release.commits.count }})
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
             <p>
                 <a href="/downloads" data-instant>Go back to downloads</a>
             </p>
-        {% endif %}
 
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Size</th>
-                    <th>Mirrors</th>
-                    <th>Date</th>
-                    <th>News Post</th>
-                    <th>Commits</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for release in stable_releases %}
-                    <tr class="{% if loop.first %}latest-release{% endif %}">
-                        <td style="text-wrap: nowrap">
-                            <a href="{{ release.downloadUrl }}" data-stable-build-download="true" download>
-                                {{ release.name }}
-                            </a>
-                            {% if loop.first %}(latest){% endif %}
-                        </td>
-                        <td>{{ release.sizeInBytes|format_bytes }}</td>
-                        <td>
-                            {% if release.mirrors is not empty %}
-                                {% for mirror in release.mirrors %}{% if loop.index > 1 %}, {% endif %}<a href="{{ mirror.url }}" target="_blank">#{{ loop.index }}</a>{% endfor %}
-                            {% else %}
-                                <span class="text-muted">-</span>
-                            {% endif %}
-                        </td>
-                        <td style="text-wrap: nowrap">
-                            {{ release.timestamp|date('Y-m-d') }}
-                        </td>
-                        <td>
-                            {% if release.linkedNewsPost is not null %}
-                                <a href="/news/{{ release.linkedNewsPost.id }}/{{ release.linkedNewsPost.createdTimestamp|date('Y-m-d') }}/{{ release.linkedNewsPost.titleSlug }}" data-instant>View</a>
-                            {% else %}
-                                <span class="text-muted">-</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if release.commits.count > 0 %}
-                                <a href="/commits/{{ release.tag }}">Commits</a>
-                                ({{ release.commits.count }})
-                            {% else %}
-                                <span class="text-muted">-</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-
-        <p>
-            <a href="/downloads" data-instant>Go back to downloads</a>
-        </p>
-
+        </div>
     </div>
-</div>
 
-{% include 'downloads.notice.html.twig' %}
+    {% include 'downloads.notice.html.twig' %}
 
 {% endblock %}
