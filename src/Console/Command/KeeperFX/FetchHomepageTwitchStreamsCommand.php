@@ -34,10 +34,13 @@ class FetchHomepageTwitchStreamsCommand extends Command
 
     protected function execute(Input $input, Output $output): int
     {
+        // Get Twitch client
+        $twitch = new TwitchClient();
+
         // Get Dungeon Keeper Twitch streams
         try {
             $output->writeln('[+] Grabbing Dungeon Keeper Twitch streams...');
-            $streams = TwitchClient::getStreams(TwitchGame::DUNGEON_KEEPER_1);
+            $streams = $twitch->getStreams(TwitchGame::DUNGEON_KEEPER_1);
 
         } catch (\Exception $ex) {
 
