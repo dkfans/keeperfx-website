@@ -42,7 +42,7 @@
         "matomo/device-detector": "^6.5",
         "maxmind-db/reader": "^1.13",
         "monolog/monolog": "^3.2",
-        "nopjmp/discord-webhooks": "^0.4",
+        "nopjmp/discord-webhooks": "^0.5",
         "php-debugbar/doctrine-bridge": "^3.0",
         "php-debugbar/monolog-bridge": "^1.0",
         "php-debugbar/php-debugbar": "^3.0",
