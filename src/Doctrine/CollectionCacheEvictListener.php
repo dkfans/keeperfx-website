@@ -20,7 +20,7 @@ class CollectionCacheEvictListener
         $this->pending_evictions = [];
 
         $em = $args->getObjectManager();
-        if (!$em instanceof EntityManagerInterface || $em->getCache() === null) {
+        if ($em->getCache() === null) {
             return;
         }
 
@@ -47,13 +47,19 @@ class CollectionCacheEvictListener
                     continue;
                 }
 
-                [$old_target, $new_target] = $change_set[$mapping->fieldName];
+                $change = $change_set[$mapping->fieldName];
 
-                if ($old_target !== null) {
+                if (!\is_array($change)) {
+                    continue;
+                }
+
+                [$old_target, $new_target] = $change;
+
+                if (\is_object($old_target)) {
                     $this->queueEviction($em, $mapping, $old_target);
                 }
 
-                if ($new_target !== null) {
+                if (\is_object($new_target)) {
                     $this->queueEviction($em, $mapping, $new_target);
                 }
             }
@@ -67,11 +73,6 @@ class CollectionCacheEvictListener
         }
 
         $em = $args->getObjectManager();
-        if (!$em instanceof EntityManagerInterface) {
-            $this->pending_evictions = [];
-
-            return;
-        }
 
         $cache = $em->getCache();
         if ($cache !== null) {

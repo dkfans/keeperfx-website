@@ -10,7 +10,7 @@ use Twig\Extra\Markdown\MarkdownInterface;
 
 class CustomMarkdownConverter implements MarkdownInterface
 {
-    private $converter;
+    private GithubFlavoredMarkdownConverter $converter;
 
     public function __construct()
     {

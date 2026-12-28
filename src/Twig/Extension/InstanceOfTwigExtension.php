@@ -15,7 +15,7 @@ class InstanceOfTwigExtension extends \Twig\Extension\AbstractExtension
     }
 
     /**
-     * @return \Twig\TwigTest[]
+     * @return TwigTest[]
      */
     public function getTests(): array
     {
@@ -24,10 +24,7 @@ class InstanceOfTwigExtension extends \Twig\Extension\AbstractExtension
         ];
     }
 
-    /**
-     * @return bool
-     */
-    public function isInstanceof($var, $instance): bool
+    public function isInstanceof(mixed $var, object|string $instance): bool
     {
         return $var instanceof $instance;
     }

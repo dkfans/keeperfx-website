@@ -21,7 +21,7 @@ class Translator
         $this->locale = $locale;
     }
 
-    public function translate(string $key, ...$vars): string
+    public function translate(string $key, mixed ...$values): string
     {
 
         // Check if category + translation key is set
@@ -39,7 +39,7 @@ class Translator
 
         // Handle translation if category is loaded
         if (isset($this->translations[$locale_code][$category])) {
-            $translation = $this->getTranslation($key, ...$vars);
+            $translation = $this->getTranslation($key, ...$values);
             if ($translation !== null) {
                 return $translation;
             }
@@ -49,7 +49,7 @@ class Translator
         return \sprintf(self::NOT_FOUND_STRING, $key);
     }
 
-    private function getTranslation(string $key, ...$vars): ?string
+    private function getTranslation(string $key, mixed ...$values): ?string
     {
         $translation = ArrayHelper::get($this->translations[$this->locale->getCode()], $key);
 
@@ -65,7 +65,7 @@ class Translator
 
         // Handle normal translation strings
         if (\is_string($translation)) {
-            return \sprintf($translation, ...$vars);
+            return \sprintf($translation, ...$values);
         }
 
         // Handle pluralization
@@ -79,7 +79,7 @@ class Translator
         // Get the first number out of the variables
         // To make sure a number is given
         $number = null;
-        foreach ($vars as $val) {
+        foreach ($values as $val) {
             if (\is_int($val) || \is_numeric($val)) {
                 $number = $val;
                 break;
@@ -92,10 +92,10 @@ class Translator
         // Check if number for pluralization exists (needs to be an int)
         $number_int = (int) $number;
         if (isset($translation[$number_int])) {
-            return \sprintf($translation[$number_int], ...$vars);
+            return \sprintf($translation[$number_int], ...$values);
         }
 
-        return \sprintf($translation['_'], ...$vars);
+        return \sprintf($translation['_'], ...$values);
     }
 
     private function loadTranslationFile(string $locale_code, string $category): bool

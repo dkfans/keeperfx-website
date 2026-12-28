@@ -17,6 +17,7 @@ use Symfony\Component\Cache\Psr16Cache;
 
 class NotificationCenter
 {
+    /* cSpell:disable-next-line */
     private const CACHE_KEY_NOTIFICATIONS = 'unread-notif-uid-%s';
 
     private CacheInterface $cache;

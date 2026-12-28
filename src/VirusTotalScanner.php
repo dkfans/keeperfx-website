@@ -20,7 +20,10 @@ class VirusTotalScanner
     {
         return new Client([
             'verify'  => false, // Don't verify SSL connection
-            'headers' => ['x-apikey' => $_ENV['APP_VIRUSTOTAL_API_KEY']],
+            'headers' => [
+                /* cSpell:disable-next-line */
+                'x-apikey' => $_ENV['APP_VIRUSTOTAL_API_KEY'],
+            ],
         ]);
     }
 

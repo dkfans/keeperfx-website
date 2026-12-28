@@ -12,7 +12,7 @@ class ReadOnlyListener
      */
     public function preFlush(PreFlushEventArgs $args): void
     {
-        $entityManager = $args->getObjectManager();
-        $entityManager->clear();
+        $em = $args->getObjectManager();
+        $em->clear();
     }
 }

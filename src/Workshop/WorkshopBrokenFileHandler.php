@@ -66,7 +66,7 @@ class WorkshopBrokenFileHandler
             }
 
             // Clear the cache so it reflects the new data
-            $em->getConfiguration()->getResultCache()?->clear();
+            $this->em->getConfiguration()->getResultCache()?->clear();
         }
 
     }

@@ -14,7 +14,7 @@ class BanChecker
 
     private bool $loaded = false;
 
-    private $bans = [
+    private array $bans = [
         BanType::IP->value       => [],
         BanType::Hostname->value => [],
         BanType::ISP->value      => [],
@@ -80,8 +80,6 @@ class BanChecker
      * Internal function to load the bans from the cache or database.
      *
      * This function is called when we check for a ban and they are not loaded yet.
-     *
-     * @return void
      */
     private function loadBans(): void
     {

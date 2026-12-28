@@ -9,7 +9,10 @@ use Twig\RuntimeLoader\RuntimeLoaderInterface;
 
 class CustomMarkdownRuntimeLoader implements RuntimeLoaderInterface
 {
-    public function load($class)
+    /**
+     * @param class-string $class
+     */
+    public function load(string $class): ?MarkdownRuntime
     {
         if ($class === MarkdownRuntime::class) {
             return new MarkdownRuntime(new CustomMarkdownConverter());
