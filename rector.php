@@ -4,6 +4,16 @@ use Rector\Config\RectorConfig;
 use Rector\Set\ValueObject\SetList;
 
 return RectorConfig::configure()
+    ->withIndent(
+        indentChar: ' ',
+        indentSize: 4,
+    )
+    ->withImportNames(
+        importNames: true,
+        importDocBlockNames: true,
+        importShortClasses: false,
+        removeUnusedImports: true,
+    )
     ->withPaths([
         __DIR__ . '/app',
         __DIR__ . '/config',
