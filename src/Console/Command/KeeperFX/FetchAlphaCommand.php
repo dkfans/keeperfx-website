@@ -402,14 +402,21 @@ class FetchAlphaCommand extends Command
                         $output->writeln('[-] Failed to get commit object or commit JSON');
                     } else {
                         if (!empty($commit_json->commit->message)) {
-                            $message       = $commit_json->commit->message;
-                            $message_parts = \explode("\n\n", $message);
+                            $message       = \str_replace(["\r\n", "\r"], "\n", $commit_json->commit->message);
+                            $message_parts = \explode("\n\n", $message, 2);
+
                             if (\count($message_parts) > 1) {
-                                \array_shift($message_parts);
-                                $commit_comment = \implode('', $message_parts);
+                                $commit_comment = $message_parts[1];
                                 $commit_comment = \preg_replace('/^    /m', '', $commit_comment);
-                                $commit_comment = \preg_replace('/^Co-authored-by\:.*($|\n)/m', '', $commit_comment);
-                                $output->writeln("[>] Commit comment: {$commit_comment}");
+                                $commit_comment = \preg_replace('/^-{3,}[ \t]*\n+(?=Co-authored-by:)/im', '', $commit_comment);
+                                $commit_comment = \preg_replace('/^Co-authored-by:.*$/im', '', $commit_comment);
+                                $commit_comment = \trim(\preg_replace("/\n{3,}/", "\n\n", $commit_comment));
+
+                                if ($commit_comment === '') {
+                                    $commit_comment = null;
+                                } else {
+                                    $output->writeln("[>] Commit comment: {$commit_comment}");
+                                }
                             }
                         }
                     }
