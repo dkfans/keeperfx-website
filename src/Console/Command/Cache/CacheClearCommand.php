@@ -34,7 +34,9 @@ class CacheClearCommand extends Command
         $current_user = \exec('whoami');
         $owning_user  = \get_current_user();
 
-        if ($current_user !== $owning_user) {
+        if ($current_user == 'root') {
+            $output->writeln('[>] Running script as <comment>root</comment>!');
+        } elseif ($current_user !== $owning_user) {
             $output->writeln('[!] <error>Current user and script owner do not match!</error>');
             $output->writeln('[>] User executing the command: ' . $current_user);
             $output->writeln('[>] Script owner: ' . $owning_user);
