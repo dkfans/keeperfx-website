@@ -70,7 +70,7 @@
                             <td>
                                 {{ build.workflowTitle|github_interact }}
                                 {% if build.commitComment %}
-                                    <p class="text-muted" style="margin: 0; padding:0;">{{ build.commitComment|strip_markdown|nl2br }}</p>
+                                    <p class="text-muted" style="margin: 0; padding:0;">{{ build.commitComment|strip_markdown|replace({"\n\n": "\n"})|nl2br|github_interact }}</p>
                                 {% endif %}
                             </td>
                         </tr>
